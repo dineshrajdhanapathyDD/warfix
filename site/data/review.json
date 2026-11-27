@@ -490,8 +490,8 @@
     "after": {
       "Critical": 0,
       "High": 0,
-      "Medium": 9,
-      "Low": 14
+      "Medium": 8,
+      "Low": 13
     }
   },
   "maturity": {

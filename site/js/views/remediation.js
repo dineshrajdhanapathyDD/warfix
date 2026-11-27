@@ -26,8 +26,9 @@ export function remediation(ctx) {
         h(
           "div",
           { class: "cmp" },
-          h("div", { class: "col before card" }, h("div", { class: "label" }, "Before"), h("p", {}, esc(sb).Detail), h("div", { class: "dim mono" }, `score ${sb.passed}/${sb.total} · ${sb.source}`)),
-          h("div", { class: "col after card" }, h("div", { class: "label" }, "After"), h("p", {}, esc(sa).Detail), h("div", { class: "dim mono" }, `score ${sa.passed}/${sa.total} · ${sa.source}`))
+          // Each case brings its own evidence; the IAM case falls back to the saved scorecards.
+          h("div", { class: "col before card" }, h("div", { class: "label" }, "Before"), h("p", {}, r.evidence ? r.evidence.before : esc(sb).Detail), r.evidence ? null : h("div", { class: "dim mono" }, `score ${sb.passed}/${sb.total} · ${sb.source}`)),
+          h("div", { class: "col after card" }, h("div", { class: "label" }, "After"), h("p", {}, r.evidence ? r.evidence.after : esc(sa).Detail), r.evidence ? null : h("div", { class: "dim mono" }, `score ${sa.passed}/${sa.total} · ${sa.source}`))
         ),
         h("div", { class: "label mt" }, "Why this improves security"),
         h("p", {}, r.whyItWorks),

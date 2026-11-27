@@ -95,7 +95,11 @@ function buildExplainPrompt(finding) {
     `Recommendation: ${finding.recommendation}`,
     `Resource: ${finding.resource}`,
     `Best practices: ${finding.bps.join(", ")}`,
-  ].join("\n");
+    finding.status ? `Current status: ${finding.status}` : null,
+    finding.resolution ? `Resolution so far: ${finding.resolution}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
   return {
     system:
       "You explain AWS Well-Architected review findings to developers. Use ONLY the facts provided. Do not add new facts, numbers, AWS commands or resource names. " +

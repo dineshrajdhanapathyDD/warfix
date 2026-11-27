@@ -17,7 +17,7 @@
       "impact": "A build step, dependency or commit running under this role can take over the account.",
       "recommendation": "Replace the managed FullAccess policies with a policy scoped to the one function, table and API. Add a permissions boundary that denies IAM write actions.",
       "status": "Verified",
-      "remediationId": "R1"
+      "remediationId": "RM1"
     },
     {
       "id": "M1",
@@ -211,7 +211,9 @@
       "resourceType": "Monitoring",
       "impact": "Failures and abuse are found by users, not by the team.",
       "recommendation": "Alarm on 5xx, Lambda errors and throttles with an SNS email, add structured logs, and turn on X-Ray tracing.",
-      "status": "Open"
+      "resolution": "Done: four alarms (notes and live Lambda errors and API 5xx) notify an SNS topic, and the notes handler logs structured JSON. Not done: nobody is subscribed until an alert email is provided, and X-Ray tracing is not enabled.",
+      "status": "In progress",
+      "remediationId": "RM4"
     },
     {
       "id": "O2",
@@ -274,7 +276,9 @@
       "resourceType": "Lambda",
       "impact": "Transient errors surface as opaque failures and retries create duplicates.",
       "recommendation": "Catch and log errors, return a JSON 5xx, accept a client idempotency key and use a conditional put.",
-      "status": "Open"
+      "resolution": "Errors are caught, logged as JSON and returned as 500 or 503 with Retry-After. POST accepts an Idempotency-Key and uses a conditional put, so a retry returns 200 duplicate:true. Verified by unit tests and against the deployed API.",
+      "status": "Verified",
+      "remediationId": "RM3"
     },
     {
       "id": "R2",
@@ -337,6 +341,7 @@
       "resourceType": "Account billing",
       "impact": "Unexpected spend would be found on the invoice.",
       "recommendation": "Add an AWS Budget with an email alert.",
+      "resolution": "The budget is written in the CDK stack but only created when an alert email is supplied (-c alertEmail=...). It is not deployed.",
       "status": "Open"
     },
     {
@@ -355,7 +360,9 @@
       "resourceType": "Lambda",
       "impact": "Higher cost and energy use per request than necessary.",
       "recommendation": "Set architecture to ARM_64 on both functions and right-size memory from measurements.",
-      "status": "Open"
+      "resolution": "Both functions now run on arm64 (verified on the deployed functions). Memory right-sizing is still open.",
+      "status": "Verified",
+      "remediationId": "RM2"
     },
     {
       "id": "S1",
@@ -375,7 +382,7 @@
   ],
   "remediations": [
     {
-      "id": "R1",
+      "id": "RM1",
       "findingId": "H1",
       "title": "Least-privilege deploy role with a permissions boundary",
       "stages": [
@@ -390,6 +397,69 @@
       "approval": "Human approved the cdk diff before deploy.",
       "whyItWorks": "The role no longer has any IAM write action in its policy, and the permissions boundary denies them even if a broader policy is attached later.",
       "legitDeployPreserved": "The role can still call lambda:UpdateFunctionCode on the one function. The scorecard verified a real code update after the fix."
+    },
+    {
+      "id": "RM2",
+      "findingId": "G1",
+      "title": "Run both Lambda functions on Graviton (arm64)",
+      "stages": [
+        { "stage": "Finding", "state": "done", "detail": "G1 from the first review of the other five pillars: both functions ran on x86_64." },
+        { "stage": "Recommendation", "state": "done", "detail": "Set the Lambda architecture to ARM_64." },
+        { "stage": "Implementation", "state": "done", "detail": "One property on each function in the CDK stacks. cdk diff showed only the function updates." },
+        { "stage": "Validation", "state": "done", "detail": "CDK assertion test for both functions, and a read of the deployed configuration." },
+        { "stage": "Verified", "state": "done", "detail": "Both deployed functions report arm64." }
+      ],
+      "evidence": {
+        "before": "No architecture set, so both functions ran on x86_64 (lib/warfix-stack.ts, lib/live-stack.ts).",
+        "after": "aws lambda get-function-configuration reports Architectures arm64 for warfix-dev-notes-fn and warfix-dev-live-fn."
+      },
+      "filesChanged": ["lib/warfix-stack.ts", "lib/live-stack.ts", "tests/stacks.test.ts"],
+      "artifacts": ["reports/wa-review-other-pillars.md"],
+      "approval": "Human approved the follow-up fixes; the cdk diff was reviewed before each deploy.",
+      "whyItWorks": "Graviton is cheaper per request and uses less energy. The functions are plain JavaScript on the managed Node.js 22 runtime, so no native code changes.",
+      "legitDeployPreserved": "The security scorecard still scores 3/3 after the change, including a real Lambda code update by the deploy role and a healthy API."
+    },
+    {
+      "id": "RM3",
+      "findingId": "R1",
+      "title": "Error handling and idempotent POST in the notes handler",
+      "stages": [
+        { "stage": "Finding", "state": "done", "detail": "R1: DynamoDB calls had no error handling and every POST created a new random id." },
+        { "stage": "Recommendation", "state": "done", "detail": "Catch and log errors, return JSON 5xx, accept an idempotency key, use a conditional put." },
+        { "stage": "Implementation", "state": "done", "detail": "lambda/handler.js rewritten with an injectable DynamoDB client. Still under the 4096-character inline limit." },
+        { "stage": "Validation", "state": "done", "detail": "10 handler unit tests, including throttling, storage errors and a retried POST." },
+        { "stage": "Verified", "state": "done", "detail": "Against the deployed API: first POST 201, same key again 200 with duplicate true, one note stored, malformed key 400." }
+      ],
+      "evidence": {
+        "before": "lambda/handler.js had no try/catch around DynamoDB and generated a new randomUUID() for every POST, so a client retry created a duplicate.",
+        "after": "Deployed API: POST with an Idempotency-Key returned 201 then 200 {duplicate:true}; one note was stored; a malformed key returned 400. Test notes were deleted afterwards."
+      },
+      "filesChanged": ["lambda/handler.js", "tests/handler.test.cjs"],
+      "artifacts": ["reports/wa-review-other-pillars.md"],
+      "approval": "Human approved the follow-up fixes; the cdk diff was reviewed before deploy.",
+      "whyItWorks": "A conditional put makes a repeated request with the same key a no-op, and storage errors now become a logged 500 or a 503 with Retry-After instead of an opaque 502.",
+      "legitDeployPreserved": "The request and response shape is unchanged when no key is sent, so existing callers keep working. The scorecard's API check and the dashboard health check still pass."
+    },
+    {
+      "id": "RM4",
+      "findingId": "O1",
+      "title": "Alarms and notification topic (partial)",
+      "stages": [
+        { "stage": "Finding", "state": "done", "detail": "O1: no alarms, notifications or structured logs anywhere." },
+        { "stage": "Recommendation", "state": "done", "detail": "Alarm on errors and 5xx, notify an SNS topic, log structured JSON." },
+        { "stage": "Implementation", "state": "done", "detail": "Four alarms and one SNS topic with a scoped topic policy; notes handler logs JSON." },
+        { "stage": "Validation", "state": "done", "detail": "CDK assertions, and a read of the deployed alarms: four alarms in state OK, each with one notification action." },
+        { "stage": "Verified", "state": "pending", "detail": "Not complete: nobody is subscribed until an alert email is provided, and X-Ray tracing is not enabled." }
+      ],
+      "evidence": {
+        "before": "No alarm, topic or notification resource in any stack; the notes handler wrote no log lines.",
+        "after": "Deployed: warfix-dev-notes-fn-errors, warfix-dev-notes-api-5xx, warfix-dev-live-fn-errors, warfix-dev-live-api-5xx, each OK with one SNS action. No email subscription yet."
+      },
+      "filesChanged": ["lib/warfix-stack.ts", "lib/live-stack.ts", "lambda/handler.js", "tests/stacks.test.ts"],
+      "artifacts": ["reports/wa-review-other-pillars.md"],
+      "approval": "Human approved the follow-up fixes; the cdk diff was reviewed before deploy.",
+      "whyItWorks": "Alarms turn failures into a signal. Without a subscriber the signal is visible in the console but nobody is paged.",
+      "legitDeployPreserved": "The change adds resources and does not touch the deploy role, its policy or its boundary (a test asserts this)."
     }
   ],
   "history": [

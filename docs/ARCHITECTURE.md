@@ -53,7 +53,7 @@ flowchart LR
 | EventBridge | Alert on denied IAM calls by the deploy role (finding M2) |
 | AWS X-Ray | Tracing; not needed at this size |
 | GitHub Actions OIDC | Replace the IAM-user trust on the deploy role (finding M4) |
-| CloudWatch alarms and API access logs | Detection (finding M2) |
+| API access logs, X-Ray tracing, an email subscription for the alarms, and the AWS Budget | Detection and spend guard (findings M2, O1, C1). The four alarms and the SNS topic are deployed |
 
 ## Design decisions
 

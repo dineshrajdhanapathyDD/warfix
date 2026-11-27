@@ -14,7 +14,8 @@
       "description": "The deploy role has IAMFullAccess plus three other broad managed policies. Anything that runs as this role can create an IAM user and attach AdministratorAccess.",
       "impact": "A build step, dependency or commit running under this role can take over the account.",
       "recommendation": "Replace the managed FullAccess policies with a policy scoped to the one function, table and API. Add a permissions boundary that denies IAM write actions.",
-      "resource": "IAM role warfix-dev-deploy-role"
+      "resource": "IAM role warfix-dev-deploy-role",
+      "status": "Verified"
     },
     {
       "id": "M1",
@@ -30,7 +31,8 @@
       "description": "The notes API has no authorizer and no web ACL. Throttling is set. Accepted for an MVP.",
       "impact": "Anyone can read and write notes.",
       "recommendation": "Add a Cognito or IAM authorizer and AWS WAF before real users.",
-      "resource": "API Gateway warfix-dev-notes-api"
+      "resource": "API Gateway warfix-dev-notes-api",
+      "status": "Open"
     },
     {
       "id": "M2",
@@ -44,7 +46,8 @@
       "description": "The API stage has no access logging and the stack defines no CloudWatch alarms.",
       "impact": "Attacks or failures would go unnoticed.",
       "recommendation": "Enable API access logging and alarm on 4xx, 5xx and Lambda errors.",
-      "resource": "API Gateway stage dev"
+      "resource": "API Gateway stage dev",
+      "status": "Open"
     },
     {
       "id": "M3",
@@ -59,7 +62,8 @@
       "description": "There is no cdk-nag, dependency audit or scheduled pipeline-permission check. The scorecard runs by hand.",
       "impact": "Permission drift can return unnoticed.",
       "recommendation": "Run policy tests and the scorecard in CI on every push and on a schedule.",
-      "resource": "Repository CI/CD"
+      "resource": "Repository CI/CD",
+      "status": "Open"
     },
     {
       "id": "M4",
@@ -72,7 +76,8 @@
       "description": "The role trust policy names one IAM user instead of a federated CI/CD identity.",
       "impact": "Relies on a long-lived user credential.",
       "recommendation": "Use GitHub Actions OIDC with a trust condition on repository and branch.",
-      "resource": "IAM role warfix-dev-deploy-role"
+      "resource": "IAM role warfix-dev-deploy-role",
+      "status": "Open"
     },
     {
       "id": "L1",
@@ -85,7 +90,8 @@
       "description": "Notes are kept forever.",
       "impact": "Data lifecycle is not managed.",
       "recommendation": "Add a TTL attribute.",
-      "resource": "DynamoDB warfix-dev-notes"
+      "resource": "DynamoDB warfix-dev-notes",
+      "status": "Open"
     },
     {
       "id": "L2",
@@ -98,7 +104,8 @@
       "description": "The table uses the default AWS-owned key, not a customer managed key.",
       "impact": "Less key-level audit control.",
       "recommendation": "Consider a customer managed key if key audit is required.",
-      "resource": "DynamoDB warfix-dev-notes"
+      "resource": "DynamoDB warfix-dev-notes",
+      "status": "Open"
     },
     {
       "id": "L3",
@@ -111,7 +118,8 @@
       "description": "The function has no code signing configuration.",
       "impact": "Code integrity is not enforced at deploy time.",
       "recommendation": "Add Lambda code signing.",
-      "resource": "Lambda warfix-dev-notes-fn"
+      "resource": "Lambda warfix-dev-notes-fn",
+      "status": "Open"
     },
     {
       "id": "L4",
@@ -124,7 +132,8 @@
       "description": "Point-in-time recovery is on, but there is no backup plan.",
       "impact": "Recovery is limited to the PITR window.",
       "recommendation": "Add an AWS Backup plan.",
-      "resource": "DynamoDB warfix-dev-notes"
+      "resource": "DynamoDB warfix-dev-notes",
+      "status": "Open"
     },
     {
       "id": "L5",
@@ -137,7 +146,8 @@
       "description": "Validation lives in the Lambda, not at API Gateway.",
       "impact": "Invalid requests still reach the function.",
       "recommendation": "Add an API Gateway request validator.",
-      "resource": "Lambda warfix-dev-notes-fn"
+      "resource": "Lambda warfix-dev-notes-fn",
+      "status": "Open"
     },
     {
       "id": "L6",
@@ -150,7 +160,8 @@
       "description": "Several projects run in one AWS account.",
       "impact": "A wider blast radius if one workload is compromised.",
       "recommendation": "Use a separate dev account.",
-      "resource": "AWS account"
+      "resource": "AWS account",
+      "status": "Open"
     },
     {
       "id": "L7",
@@ -163,7 +174,8 @@
       "description": "The default cloudfront.net certificate ignores the TLS 1.2 policy set in the CDK code, so the live distribution reports TLSv1. An earlier version of the docs wrongly said TLS 1.2 or later.",
       "impact": "Older TLS versions are accepted for the dashboard.",
       "recommendation": "Use a custom domain with an ACM certificate and a TLS 1.2 security policy.",
-      "resource": "CloudFront distribution warfix-dev-site"
+      "resource": "CloudFront distribution warfix-dev-site",
+      "status": "Open"
     },
     {
       "id": "L8",
@@ -176,7 +188,8 @@
       "description": "The explainer relies on fixed inputs and local output validation instead of a Bedrock Guardrail. The model only sees bundled finding text, output must be a flat JSON object, command-shaped text is rejected, and the UI renders it as text.",
       "impact": "Model output is checked only by local rules.",
       "recommendation": "Add a Bedrock Guardrail if the explainer ever accepts free text.",
-      "resource": "Lambda warfix-dev-live-fn"
+      "resource": "Lambda warfix-dev-live-fn",
+      "status": "Open"
     },
     {
       "id": "O1",
@@ -196,7 +209,9 @@
       "description": "No CloudWatch alarm, dashboard, notification or tracing exists in any stack, and the notes handler writes no log lines. A failing API or a Bedrock outage would go unnoticed.",
       "impact": "Failures and abuse are found by users, not by the team.",
       "recommendation": "Alarm on 5xx, Lambda errors and throttles with an SNS email, add structured logs, and turn on X-Ray tracing.",
-      "resource": "All stacks"
+      "resource": "All stacks",
+      "status": "In progress",
+      "resolution": "Done: four alarms (notes and live Lambda errors and API 5xx) notify an SNS topic, and the notes handler logs structured JSON. Not done: nobody is subscribed until an alert email is provided, and X-Ray tracing is not enabled."
     },
     {
       "id": "O2",
@@ -211,7 +226,8 @@
       "description": "CI runs synth and tests, but deployments are manual cdk deploy commands from a workstation.",
       "impact": "Deploys depend on one person and one machine, with no audit trail beyond the repository.",
       "recommendation": "Add a deploy job that uses GitHub OIDC to a role built with the same scoped-role and boundary pattern.",
-      "resource": "Repository CI/CD"
+      "resource": "Repository CI/CD",
+      "status": "Open"
     },
     {
       "id": "O3",
@@ -226,7 +242,8 @@
       "description": "There are no Lambda versions, aliases or CodeDeploy configuration. Rollback is a redeploy.",
       "impact": "A bad release reaches all traffic at once.",
       "recommendation": "Use versions and aliases with a gradual shift and an alarm-based rollback.",
-      "resource": "Lambda warfix-dev-notes-fn"
+      "resource": "Lambda warfix-dev-notes-fn",
+      "status": "Open"
     },
     {
       "id": "O4",
@@ -240,7 +257,8 @@
       "description": "The repository has tests and strict TypeScript but no linter, formatter or Dependabot.",
       "impact": "Style drift and stale dependencies go unnoticed.",
       "recommendation": "Add ESLint, Prettier and Dependabot.",
-      "resource": "Repository"
+      "resource": "Repository",
+      "status": "Open"
     },
     {
       "id": "R1",
@@ -255,7 +273,9 @@
       "description": "DynamoDB calls are not wrapped in try/catch, so a throttle or timeout becomes a bare API Gateway 502 with no log. Each POST creates a new random id, so a client retry creates a duplicate note.",
       "impact": "Transient errors surface as opaque failures and retries create duplicates.",
       "recommendation": "Catch and log errors, return a JSON 5xx, accept a client idempotency key and use a conditional put.",
-      "resource": "Lambda warfix-dev-notes-fn"
+      "resource": "Lambda warfix-dev-notes-fn",
+      "status": "Verified",
+      "resolution": "Errors are caught, logged as JSON and returned as 500 or 503 with Retry-After. POST accepts an Idempotency-Key and uses a conditional put, so a retry returns 200 duplicate:true. Verified by unit tests and against the deployed API."
     },
     {
       "id": "R2",
@@ -272,7 +292,8 @@
       "description": "Tests cover logic, IAM policies and the deployed API, but nothing exercises load or failure.",
       "impact": "Behavior under load or failure is unknown.",
       "recommendation": "Add a simple load test of both APIs and one fault test.",
-      "resource": "Repository tests"
+      "resource": "Repository tests",
+      "status": "Open"
     },
     {
       "id": "R3",
@@ -285,7 +306,8 @@
       "description": "There is no kill switch or read-only mode to shed load quickly.",
       "impact": "Stopping abuse needs a redeploy.",
       "recommendation": "Add a read-only flag read from an environment variable or parameter.",
-      "resource": "Lambda warfix-dev-notes-fn"
+      "resource": "Lambda warfix-dev-notes-fn",
+      "status": "Open"
     },
     {
       "id": "P1",
@@ -299,7 +321,8 @@
       "description": "Every note is written with partition key NOTE and listed with the same key, so all traffic targets one DynamoDB partition key. The list is limited to 50 items with no pagination.",
       "impact": "A single key is limited to about 1,000 writes and 3,000 reads per second, which caps scale.",
       "recommendation": "Use a natural key such as an owner id or shard the key, and paginate.",
-      "resource": "DynamoDB warfix-dev-notes"
+      "resource": "DynamoDB warfix-dev-notes",
+      "status": "Open"
     },
     {
       "id": "C1",
@@ -313,7 +336,9 @@
       "description": "Two public APIs and a Bedrock call sit behind throttles and caches, but nothing reports spend.",
       "impact": "Unexpected spend would be found on the invoice.",
       "recommendation": "Add an AWS Budget with an email alert.",
-      "resource": "AWS account billing"
+      "resource": "AWS account billing",
+      "status": "Open",
+      "resolution": "The budget is written in the CDK stack but only created when an alert email is supplied (-c alertEmail=...). It is not deployed."
     },
     {
       "id": "G1",
@@ -329,7 +354,9 @@
       "description": "Neither function sets an architecture, so both use x86_64. Memory is 128 MB and 256 MB, set without measurement. Graviton (arm64) is cheaper per request and more efficient.",
       "impact": "Higher cost and energy use per request than necessary.",
       "recommendation": "Set architecture to ARM_64 on both functions and right-size memory from measurements.",
-      "resource": "Lambda functions"
+      "resource": "Lambda functions",
+      "status": "Verified",
+      "resolution": "Both functions now run on arm64 (verified on the deployed functions). Memory right-sizing is still open."
     },
     {
       "id": "S1",
@@ -343,7 +370,8 @@
       "description": "No metric or dashboard shows resource usage efficiency or environmental impact.",
       "impact": "Efficiency improvements cannot be shown.",
       "recommendation": "Track invocations per request and use the Customer Carbon Footprint Tool.",
-      "resource": "All stacks"
+      "resource": "All stacks",
+      "status": "Open"
     }
   ]
 }

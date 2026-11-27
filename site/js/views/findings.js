@@ -101,6 +101,7 @@ export function findings(ctx) {
       h("p", {}, f.impact),
       h("div", { class: "label" }, "Recommended remediation"),
       h("p", {}, f.recommendation),
+      f.resolution ? h("div", {}, h("div", { class: "label" }, "Resolution"), h("p", {}, f.resolution)) : null,
       h("div", { class: "label" }, "Remediation status"),
       h("p", {}, statusChip(f.status), rem ? h("span", {}, " ", h("a", { href: "#/remediation" }, "See remediation history")) : " No remediation started."),
       rem ? h("div", {}, h("div", { class: "label" }, "Remediation history"), rem.stages.map((s) => h("div", { class: "check" }, chip(s.stage, "c-ok"), h("span", { class: "dim" }, s.detail)))) : null,

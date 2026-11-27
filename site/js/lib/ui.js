@@ -4,7 +4,7 @@ export const chip = (text, cls = "c-muted") => h("span", { class: `chip ${cls}` 
 export const sevChip = (s) => chip(s, `c-${s}`);
 
 export function statusChip(status) {
-  const cls = { Implemented: "c-ok", Verified: "c-ok", "Partially Implemented": "c-Medium", "Not Implemented": "c-bad", Open: "c-Medium", "Not Applicable": "c-muted", "Cannot Determine": "c-muted" }[status] ?? "c-muted";
+  const cls = { Implemented: "c-ok", Verified: "c-ok", "Partially Implemented": "c-Medium", "Not Implemented": "c-bad", Open: "c-Medium", "Not Applicable": "c-muted", "Cannot Determine": "c-muted", "In progress": "c-info" }[status] ?? "c-muted";
   return chip(status, cls);
 }
 

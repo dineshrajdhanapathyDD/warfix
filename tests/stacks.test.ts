@@ -111,3 +111,63 @@ test("live stack: CORS is limited to the dashboard origin and no account CloudWa
   t.resourceCountIs("AWS::ApiGateway::Account", 0);
   assert.ok(JSON.stringify(t.toJSON()).includes("https://example.cloudfront.net"));
 });
+
+// ---- follow-up fixes: Graviton, alarms, budget ----
+function warfixWith(extra: { alertEmail?: string; budgetUsd?: number } = {}) {
+  const app = new cdk.App();
+  return Template.fromStack(new WarfixStack(app, "w-extra", { mode: "after", trustedUserArn: USER, env, ...extra }));
+}
+
+test("both Lambda functions run on Graviton (arm64)", () => {
+  warfix("after").hasResourceProperties("AWS::Lambda::Function", { FunctionName: "warfix-dev-notes-fn", Architectures: ["arm64"] });
+  live().hasResourceProperties("AWS::Lambda::Function", { FunctionName: "warfix-dev-live-fn", Architectures: ["arm64"] });
+});
+
+test("notes stack has error alarms that notify the alerts topic", () => {
+  const t = warfix("after");
+  t.resourceCountIs("AWS::CloudWatch::Alarm", 2);
+  t.hasResourceProperties("AWS::CloudWatch::Alarm", { AlarmName: "warfix-dev-notes-fn-errors", MetricName: "Errors", Threshold: 1, TreatMissingData: "notBreaching" });
+  t.hasResourceProperties("AWS::CloudWatch::Alarm", { AlarmName: "warfix-dev-notes-api-5xx", MetricName: "5XXError" });
+  for (const a of Object.values(t.findResources("AWS::CloudWatch::Alarm")) as any[]) assert.equal(a.Properties.AlarmActions.length, 1);
+});
+
+test("live stack has error alarms that notify the shared topic by arn", () => {
+  const t = live();
+  t.resourceCountIs("AWS::CloudWatch::Alarm", 2);
+  t.hasResourceProperties("AWS::CloudWatch::Alarm", { AlarmName: "warfix-dev-live-fn-errors" });
+  t.hasResourceProperties("AWS::CloudWatch::Alarm", { AlarmName: "warfix-dev-live-api-5xx" });
+  assert.match(JSON.stringify(Object.values(t.findResources("AWS::CloudWatch::Alarm"))), /warfix-dev-alerts/);
+});
+
+test("alerts topic only lets CloudWatch publish for warfix-dev alarms in this account", () => {
+  const t = warfix("after");
+  const policies = Object.values(t.findResources("AWS::SNS::TopicPolicy")) as any[];
+  const stmts = policies.flatMap((p) => p.Properties.PolicyDocument.Statement);
+  const scoped = stmts.find((s) => s.Sid === "AllowCloudWatchAlarmsFromThisAccount");
+  assert.ok(scoped);
+  assert.equal(scoped.Principal.Service, "cloudwatch.amazonaws.com");
+  assert.equal(scoped.Condition.StringEquals["aws:SourceAccount"], env.account);
+  assert.match(JSON.stringify(scoped.Condition.ArnLike), /alarm:warfix-dev-\*/);
+  assert.ok(!stmts.some((s) => s.Effect === "Allow" && JSON.stringify(s.Principal) === JSON.stringify({ AWS: "*" })), "no wildcard allow principal");
+});
+
+test("without an email there is no subscription and no budget", () => {
+  const t = warfixWith();
+  t.resourceCountIs("AWS::SNS::Subscription", 0);
+  t.resourceCountIs("AWS::Budgets::Budget", 0);
+});
+
+test("with an email there is one subscription and one budget with 80% actual and 100% forecast alerts", () => {
+  const t = warfixWith({ alertEmail: "alerts@example.com", budgetUsd: 7 });
+  t.hasResourceProperties("AWS::SNS::Subscription", { Protocol: "email", Endpoint: "alerts@example.com" });
+  t.resourceCountIs("AWS::Budgets::Budget", 1);
+  const budget: any = Object.values(t.findResources("AWS::Budgets::Budget"))[0];
+  assert.equal(budget.Properties.Budget.BudgetLimit.Amount, 7);
+  const kinds = budget.Properties.NotificationsWithSubscribers.map((n: any) => `${n.Notification.NotificationType}:${n.Notification.Threshold}`);
+  assert.deepEqual(kinds.sort(), ["ACTUAL:80", "FORECASTED:100"]);
+});
+
+test("the new alerting resources do not change the deploy role's permissions", () => {
+  const roleDocs = (t: Template) => JSON.stringify(Object.values(t.findResources("AWS::IAM::Role", { Properties: { RoleName: "warfix-dev-deploy-role" } })));
+  assert.equal(roleDocs(warfixWith({ alertEmail: "a@example.com" })), roleDocs(warfix("after")));
+});

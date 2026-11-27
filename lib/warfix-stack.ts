@@ -2,10 +2,15 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as cdk from "aws-cdk-lib";
 import * as apigw from "aws-cdk-lib/aws-apigateway";
+import * as budgets from "aws-cdk-lib/aws-budgets";
+import * as cloudwatch from "aws-cdk-lib/aws-cloudwatch";
+import * as cwActions from "aws-cdk-lib/aws-cloudwatch-actions";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
+import * as sns from "aws-cdk-lib/aws-sns";
+import * as subs from "aws-cdk-lib/aws-sns-subscriptions";
 import { Construct } from "constructs";
 
 export interface WarfixStackProps extends cdk.StackProps {
@@ -13,6 +18,10 @@ export interface WarfixStackProps extends cdk.StackProps {
   mode: "before" | "after";
   /** The only principal allowed to assume the deploy role (stands in for the CI/CD system). */
   trustedUserArn: string;
+  /** Email for alarm notifications and the monthly budget alert. Without it the topic and alarms exist but nobody is subscribed, and no budget is created. */
+  alertEmail?: string;
+  /** Monthly budget in USD for resources tagged Project=warfix (default 5). Needs the Project cost allocation tag to be active in billing. */
+  budgetUsd?: number;
 }
 
 export class WarfixStack extends cdk.Stack {
@@ -33,6 +42,7 @@ export class WarfixStack extends cdk.Stack {
       functionName: "warfix-dev-notes-fn",
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: "index.handler",
+      architecture: lambda.Architecture.ARM_64, // Graviton: cheaper per request and more energy efficient
       code: lambda.Code.fromInline(fs.readFileSync(path.join(__dirname, "..", "lambda", "handler.js"), "utf8")),
       environment: { TABLE_NAME: table.tableName, APP_VERSION: "v1" },
       timeout: cdk.Duration.seconds(10),
@@ -56,6 +66,56 @@ export class WarfixStack extends cdk.Stack {
         throttlingBurstLimit: 40,
       },
     });
+
+    // ---- Alerts: one topic, alarms on errors, optional email subscription and budget ----
+    const alerts = new sns.Topic(this, "AlertsTopic", { topicName: "warfix-dev-alerts", enforceSSL: true });
+    alerts.addToResourcePolicy(
+      new iam.PolicyStatement({
+        sid: "AllowCloudWatchAlarmsFromThisAccount",
+        principals: [new iam.ServicePrincipal("cloudwatch.amazonaws.com")],
+        actions: ["sns:Publish"],
+        resources: [alerts.topicArn],
+        conditions: {
+          StringEquals: { "aws:SourceAccount": this.account },
+          ArnLike: { "aws:SourceArn": `arn:${this.partition}:cloudwatch:${this.region}:${this.account}:alarm:warfix-dev-*` },
+        },
+      })
+    );
+    if (props.alertEmail) alerts.addSubscription(new subs.EmailSubscription(props.alertEmail));
+
+    const alarm = (logicalId: string, name: string, metric: cloudwatch.IMetric, description: string) => {
+      const a = new cloudwatch.Alarm(this, logicalId, {
+        alarmName: name,
+        alarmDescription: description,
+        metric,
+        threshold: 1,
+        evaluationPeriods: 1,
+        comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
+        treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+      });
+      a.addAlarmAction(new cwActions.SnsAction(alerts));
+      return a;
+    };
+    alarm("NotesFnErrorsAlarm", "warfix-dev-notes-fn-errors", fn.metricErrors({ period: cdk.Duration.minutes(5) }), "The notes Lambda raised an unhandled error.");
+    alarm("NotesApi5xxAlarm", "warfix-dev-notes-api-5xx", api.metricServerError({ period: cdk.Duration.minutes(5) }), "The notes API returned a 5xx response.");
+
+    if (props.alertEmail) {
+      const subscribers = [{ subscriptionType: "EMAIL", address: props.alertEmail }];
+      new budgets.CfnBudget(this, "MonthlyBudget", {
+        budget: {
+          budgetName: "warfix-dev-monthly",
+          budgetType: "COST",
+          timeUnit: "MONTHLY",
+          budgetLimit: { amount: props.budgetUsd ?? 5, unit: "USD" },
+          // Only counts resources tagged Project=warfix once that tag is activated as a cost allocation tag.
+          costFilters: { TagKeyValue: ["user:Project$warfix"] },
+        },
+        notificationsWithSubscribers: [
+          { notification: { notificationType: "ACTUAL", comparisonOperator: "GREATER_THAN", threshold: 80, thresholdType: "PERCENTAGE" }, subscribers },
+          { notification: { notificationType: "FORECASTED", comparisonOperator: "GREATER_THAN", threshold: 100, thresholdType: "PERCENTAGE" }, subscribers },
+        ],
+      });
+    }
 
     // ---- The deploy role (stand-in for the CI/CD pipeline role) ----
     const deployRole = new iam.Role(this, "DeployRole", {

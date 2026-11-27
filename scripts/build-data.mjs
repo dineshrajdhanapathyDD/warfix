@@ -122,6 +122,9 @@ const SERVICE_NAMES = {
   "AWS::IAM::ManagedPolicy": "AWS IAM",
   "AWS::Logs::LogGroup": "Amazon CloudWatch Logs",
   "AWS::Bedrock::Guardrail": "Amazon Bedrock",
+  "AWS::SNS::Topic": "Amazon SNS",
+  "AWS::CloudWatch::Alarm": "Amazon CloudWatch alarms",
+  "AWS::Budgets::Budget": "AWS Budgets",
 };
 
 /** Derive the deployed service list from CloudFormation templates of stacks verified as deployed. */
@@ -244,7 +247,7 @@ export function build() {
   write("site/data/scorecards.json", scorecards);
   write("site/data/architecture.json", architecture);
   // The explain Lambda reads findings from its own bundle so users cannot supply prompt text.
-  write("lambda/live/findings.json", { findings: curated.findings.map(({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource }) => ({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource })) });
+  write("lambda/live/findings.json", { findings: curated.findings.map(({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource, status, resolution }) => ({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource, status, resolution })) });
 
   // Copy report artifacts so the dashboard can link to them.
   const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/wa-review-after-full.md", "reports/wa-review-other-pillars.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "cdk-diff-after.txt", "cdk-diff-before.txt", "WRITEUP.md"];

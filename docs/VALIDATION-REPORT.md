@@ -75,13 +75,26 @@ The second run also corrected an error of mine. SECURITY.md and README had said 
 | Cost Optimization | 3 | C1 no budget alert; G1 Lambdas run on x86_64 with unmeasured memory |
 | Sustainability | 3 | S1 no efficiency measurement |
 
-These are findings, not fixes. None of them was implemented. The scores are the agent's judgment.
+These were findings at review time. The follow-up fixes are in section 5c. The scores are the agent's judgment.
+
+## 5c. Follow-up fixes (after the five-pillar review)
+
+Each was shown as a `cdk diff` before deploy (the notes stack diff added a topic, its policy, two alarms and a function update, with no change to the deploy role), then verified against the deployed account (`scripts/verify-fixes.ps1`).
+
+| Finding | Fix | Evidence on the deployed account |
+|---|---|---|
+| G1 | `architecture: ARM_64` on both Lambdas | `get-function-configuration` reports `arm64` for both functions |
+| R1 | Error handling, structured logs, 503 with Retry-After, `Idempotency-Key` with a conditional put | First POST 201, same key again 200 `duplicate:true`, one note stored, malformed key 400 |
+| O1 (partial) | SNS topic and four alarms (errors and 5xx on both APIs) | Four alarms in state OK, each with one notification action. No subscriber yet and no X-Ray |
+| C1 | Budget written in the stack, created only with `-c alertEmail=...` | Not deployed. Needs an email |
+
+Regression check: the security scorecard scored 3/3 again after these changes, so the deploy role can still update the redeployed function and still cannot create an admin. The first cleanup of my own test notes failed silently (PowerShell stripped the quotes from inline JSON); I found it from the script's own output, deleted the leftover notes, fixed the script to pass the key as a file, and confirmed 0 left.
 
 ## 6. Automated tests
 
 | Suite | Command | Result |
 |---|---|---|
-| Data, Lambda logic, UI logic, CDK IAM assertions | `npm test` | 43 passed, 0 failed |
+| Data, Lambda logic, handler, UI logic, CDK assertions | `npm test` | 64 passed, 0 failed |
 | Deployed live API | `node scripts/api-integration.mjs <url>` | 10 of 10 passed |
 | All 8 dashboard views | browser script against the local preview and against the deployed site | all rendered on both, no runtime or console errors |
 | Deployed dashboard | browser at the CloudFront origin: header health, Run Security Test, Findings, Explain with AI | "API healthy", 8/8 → 0/8 shown, explanation returned, no console errors, CORS working |

@@ -26,7 +26,7 @@ The review is run by the coding agent with the official `aws-well-architected-re
 Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Architecture, Reports, Settings.
 
 - **Data is generated from the real files** (`scripts/build-data.mjs` reads `reports/*.md` and the scorecard JSON into `site/data/`). The build fails if a finding points at a best practice that is not in the review.
-- **All six pillars are reviewed** by the official skill: Security twice (52 best practices, before and after the fix) and the other five once (164 best practices). That is 216 best practices and 24 findings: 0 High, 9 Medium, 14 Low. Scores: Security 3→4, Operational Excellence 2, Reliability 3, Performance Efficiency 3, Cost Optimization 3, Sustainability 3 (the agent's judgment under the skill's rubric). The reports are in `reports/`.
+- **All six pillars are reviewed** by the official skill: Security twice (52 best practices, before and after the fix) and the other five once (164 best practices). That is 216 best practices and 24 findings as reviewed: 0 High, 9 Medium, 14 Low. Since then three have been fixed and verified (H1, G1, R1) and one is in progress (O1), so 21 recommendations remain pending. Scores: Security 3→4, Operational Excellence 2, Reliability 3, Performance Efficiency 3, Cost Optimization 3, Sustainability 3 (the agent's judgment under the skill's rubric). The reports are in `reports/`.
 - **Live Replay** calls a read-only API that uses the IAM policy simulator on the old four policies and on the deployed role. It creates and changes nothing. The real attack results are shown from the recorded command-line runs.
 - **AI explainer** (Amazon Bedrock, Nova 2 Lite) explains one saved finding. It accepts only finding ids, output is validated, and it is always labelled AI-generated and not evidence.
 
@@ -34,11 +34,11 @@ Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Arch
 
 | Stack | Contents |
 |---|---|
-| `warfix-dev` | Notes API (API Gateway, Lambda, DynamoDB) and the deploy role. `-c mode=before\|after`; default `after` |
+| `warfix-dev` | Notes API (API Gateway, Lambda on arm64, DynamoDB), the deploy role, an SNS alerts topic and two alarms. `-c mode=before\|after`; default `after` |
 | `warfix-dev-site` | Private S3 bucket behind CloudFront (origin access control) serving `site/` |
-| `warfix-dev-live` | Live check API: one Lambda, three routes (`/health`, `/check`, `/explain`), least-privilege role, throttled |
+| `warfix-dev-live` | Live check API: one Lambda, three routes (`/health`, `/check`, `/explain`), least-privilege role, throttled, arm64, two alarms |
 
-Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, CloudWatch alarms, GitHub Actions OIDC. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, GitHub Actions OIDC, and the AWS Budget (written in the stack, but only created when you pass `-c alertEmail=you@example.com`). The four alarms are deployed, but nobody receives their notifications until an alert email is supplied. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Prerequisites
 
@@ -69,9 +69,10 @@ The scorecard assumes the deploy role and tries to create IAM user `warfix-attac
 
 ## Tests
 
-`npm test` runs 43 tests:
+`npm test` runs 64 tests:
 - **Data integrity:** 52 unique best practices, status counts match the report, finding severity counts match, scorecard files support the 2/3 and 3/3 claims, planned services are never listed as deployed.
-- **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation.
+- **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation, account-id masking.
+- **Notes handler:** 10 tests for error handling, throttling (503), the 4096-character inline limit and the idempotent POST.
 - **UI logic:** finding and best-practice filters, remediation progress.
 - **IAM policy assertions (CDK):** in `after` mode there are no managed policies, a permissions boundary is set, no IAM write action is allowed, PassRole is limited to Lambda; the live stack has no wildcard actions and one scoped Bedrock model.
 

@@ -12,7 +12,7 @@ const bps = JSON.parse(fs.readFileSync(path.join(root, "site/data/bps.json"), "u
 test("filterFindings by severity, status and resource type", () => {
   assert.equal(filterFindings(findings, { severity: "High" }).length, 1);
   assert.equal(filterFindings(findings, { severity: "Medium" }).length, 9);
-  assert.equal(filterFindings(findings, { status: "Verified" }).length, 1);
+  assert.equal(filterFindings(findings, { status: "Verified" }).length, 3);
   assert.equal(filterFindings(findings, { severity: "High", status: "Open" }).length, 0);
   assert.ok(filterFindings(findings, { resourceType: "IAM role" }).length >= 2);
   assert.equal(filterFindings(findings, {}).length, findings.length);
@@ -38,10 +38,10 @@ test("unique and countBy", () => {
 
 test("remediation progress reflects verified findings only", () => {
   const p = remediationProgress(findings);
-  assert.equal(p.verified, 1);
+  assert.equal(p.verified, 3);
   assert.equal(p.total, 24);
-  assert.equal(p.open, 23);
-  assert.equal(p.percent, 4);
+  assert.equal(p.open, 21);
+  assert.equal(p.percent, 13);
 });
 
 test("sortFindings puts High before Medium before Low", () => {

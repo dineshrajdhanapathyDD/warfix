@@ -47,7 +47,7 @@ test("every finding references real BPs and counts match the report", () => {
   const { findings } = json("data-src/findings.curated.json");
   for (const f of findings) for (const bp of f.bps) assert.ok(ids.has(bp), `${f.id} references unknown ${bp}`);
   assert.deepEqual(severityCounts(findings, "before"), { Critical: 0, High: 1, Medium: 4, Low: 6 }); // first run
-  assert.deepEqual(severityCounts(findings, "after"), { Critical: 0, High: 0, Medium: 9, Low: 14 }); // all six pillars
+  assert.deepEqual(severityCounts(findings, "after"), { Critical: 0, High: 0, Medium: 8, Low: 13 }); // all six pillars, after the Verified findings (H1, R1, G1) are removed
 });
 
 test("full second run report is a complete, valid ledger of the same 52 BPs", () => {
@@ -141,4 +141,37 @@ test("pillar scores are parsed for all six pillars", () => {
 test("findings are grouped under real pillar names", () => {
   const names = new Set(json("site/data/review.json").pillars.map((p) => p.name));
   for (const f of json("data-src/findings.curated.json").findings) assert.ok(names.has(f.pillar), `${f.id} has pillar ${f.pillar}`);
+});
+
+// ---- remediation integrity ----
+test("every Verified finding has a remediation case, a resolution note and evidence", () => {
+  const { findings, remediations } = json("data-src/findings.curated.json");
+  for (const f of findings.filter((x) => x.status === "Verified")) {
+    const rem = remediations.find((r) => r.findingId === f.id);
+    assert.ok(rem, `${f.id} is Verified but has no remediation case`);
+    assert.equal(f.remediationId, rem.id);
+    assert.ok(rem.stages.every((s) => s.state === "done"), `${rem.id} has stages that are not done`);
+    assert.ok(rem.filesChanged.length > 0 && rem.artifacts.length > 0);
+    if (rem.id !== "RM1") assert.ok(rem.evidence && rem.evidence.before && rem.evidence.after, `${rem.id} needs its own before and after evidence`);
+  }
+});
+
+test("remediation cases reference real findings and have unique ids", () => {
+  const { findings, remediations } = json("data-src/findings.curated.json");
+  const ids = new Set(findings.map((f) => f.id));
+  assert.equal(new Set(remediations.map((r) => r.id)).size, remediations.length);
+  for (const r of remediations) assert.ok(ids.has(r.findingId), `${r.id} references unknown finding ${r.findingId}`);
+});
+
+test("a finding that is not fully fixed never claims Verified", () => {
+  const { findings, remediations } = json("data-src/findings.curated.json");
+  for (const r of remediations.filter((x) => x.stages.some((s) => s.state !== "done"))) {
+    const f = findings.find((x) => x.id === r.findingId);
+    assert.notEqual(f.status, "Verified", `${f.id} has an unfinished remediation but is marked Verified`);
+  }
+});
+
+test("a finding with a resolution note says whether it is Verified, In progress or Open", () => {
+  const { findings } = json("data-src/findings.curated.json");
+  for (const f of findings.filter((x) => x.resolution)) assert.ok(["Verified", "In progress", "Open"].includes(f.status), `${f.id}: ${f.status}`);
 });

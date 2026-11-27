@@ -20,6 +20,15 @@
       ]
     },
     {
+      "service": "Amazon CloudWatch alarms",
+      "resources": [
+        "warfix-dev-live: LiveApi5xxAlarm",
+        "warfix-dev-live: LiveFnErrorsAlarm",
+        "warfix-dev: NotesApi5xxAlarm",
+        "warfix-dev: NotesFnErrorsAlarm"
+      ]
+    },
+    {
       "service": "Amazon CloudWatch Logs",
       "resources": [
         "warfix-dev-live: LiveFnLogs",
@@ -36,6 +45,12 @@
       "service": "Amazon S3",
       "resources": [
         "warfix-dev-site: SiteBucket"
+      ]
+    },
+    {
+      "service": "Amazon SNS",
+      "resources": [
+        "warfix-dev: AlertsTopic"
       ]
     },
     {
@@ -65,7 +80,7 @@
     "warfix-dev-live",
     "warfix-dev-site"
   ],
-  "verifiedAt": "2026-11-27T07:53:52Z",
+  "verifiedAt": "2026-11-27T10:42:59Z",
   "planned": [
     {
       "name": "Amazon Cognito",

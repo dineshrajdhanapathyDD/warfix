@@ -18,7 +18,11 @@ const env = { account, region: "us-east-1" };
 const trustedUserName = app.node.tryGetContext("trustedUserName") ?? "DD-IAM-ADMIN";
 const trustedUserArn = app.node.tryGetContext("trustedUserArn") ?? `arn:aws:iam::${account ?? "123456789012"}:user/${trustedUserName}`;
 
-new WarfixStack(app, "warfix-dev", { mode, trustedUserArn, env });
+// Optional: -c alertEmail=you@example.com [-c budgetUsd=5] turns on alarm emails and the monthly budget alert.
+const alertEmail: string | undefined = app.node.tryGetContext("alertEmail");
+const budgetUsd = app.node.tryGetContext("budgetUsd") ? Number(app.node.tryGetContext("budgetUsd")) : undefined;
+
+new WarfixStack(app, "warfix-dev", { mode, trustedUserArn, env, alertEmail, budgetUsd });
 
 new SiteStack(app, "warfix-dev-site", { env });
 
