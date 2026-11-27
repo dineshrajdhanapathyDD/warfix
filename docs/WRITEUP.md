@@ -26,7 +26,7 @@ Before running the review I wrote `scripts/scorecard.ps1`. It assumes the deploy
 | API healthy | PASS | PASS |
 | Score | **2/3** | **3/3** |
 
-The attacker user is deleted after every run. The same script ran unchanged both times. Screenshots are in `screenshots/`.
+The attacker user is deleted after every run. The same script ran unchanged both times. Screenshots are in `docs/screenshots/`.
 
 ## What I changed
 One CDK change, shown with `cdk diff` before deploying. It touched only the deploy role:
@@ -41,7 +41,7 @@ A full second run of the skill on the current state (all 52 best practices, `rep
 
 ## The dashboard
 
-The proof is now an interactive control center at https://d1jmefot0rr56l.cloudfront.net (see [README.md](README.md) and [docs/VALIDATION-REPORT.md](docs/VALIDATION-REPORT.md)):
+The proof is now an interactive control center at https://d1jmefot0rr56l.cloudfront.net (see the [README](../README.md) and the [validation report](VALIDATION-REPORT.md)):
 
 - **Data from the real files.** A build script turns the saved review reports and scorecard JSON into the dashboard's data, and fails if a finding references a best practice that is not in the review.
 - **Live policy check.** A read-only API uses the IAM policy simulator on the old four policies and on the deployed role: **8 of 8 escalation paths open before, 0 of 8 after**, with the legitimate deploy allowed in both. It creates nothing in the account.
@@ -65,7 +65,7 @@ The Medium findings are concrete and checkable: no alarms or tracing anywhere (O
 - `lib/warfix-stack.ts`: the stack (`-c mode=before` and `-c mode=after`)
 - `scripts/scorecard.ps1`: the before and after proof
 - `reports/`: review report, delta review, and both scorecard JSON files
-- `screenshots/`: before and after evidence
-- `cdk-diff-before.txt`, `cdk-diff-after.txt`: the diffs shown before each deploy
+- `docs/screenshots/`: before and after evidence
+- `docs/evidence/`: the `cdk diff` output shown before the first deploys and before the fix
 
-Teardown: `npx cdk destroy`. Cost is under $1 per month, since everything is serverless and idle.
+Teardown: `npx cdk destroy warfix-dev-live`, then `warfix-dev-site`, then `warfix-dev`. Cost is estimated at under $1 per month, since everything is serverless and idle.

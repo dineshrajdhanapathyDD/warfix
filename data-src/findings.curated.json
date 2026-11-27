@@ -393,7 +393,7 @@
         { "stage": "Verified", "state": "done", "detail": "Escalation attempt returned AccessDenied; legitimate Lambda code update still works." }
       ],
       "filesChanged": ["lib/warfix-stack.ts", "scripts/scorecard.ps1"],
-      "artifacts": ["cdk-diff-after.txt", "reports/scorecard-before.json", "reports/scorecard-after.json", "reports/wa-review-after.md", "reports/wa-review-after-full.md"],
+      "artifacts": ["docs/evidence/cdk-diff-after.txt", "reports/scorecard-before.json", "reports/scorecard-after.json", "reports/wa-review-after.md", "reports/wa-review-after-full.md"],
       "approval": "Human approved the cdk diff before deploy.",
       "whyItWorks": "The role no longer has any IAM write action in its policy, and the permissions boundary denies them even if a broader policy is attached later.",
       "legitDeployPreserved": "The role can still call lambda:UpdateFunctionCode on the one function. The scorecard verified a real code update after the fix."

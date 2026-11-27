@@ -250,7 +250,7 @@ export function build() {
   write("lambda/live/findings.json", { findings: curated.findings.map(({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource, status, resolution }) => ({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource, status, resolution })) });
 
   // Copy report artifacts so the dashboard can link to them.
-  const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/wa-review-after-full.md", "reports/wa-review-other-pillars.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "cdk-diff-after.txt", "cdk-diff-before.txt", "WRITEUP.md"];
+  const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/wa-review-after-full.md", "reports/wa-review-other-pillars.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "docs/evidence/cdk-diff-after.txt", "docs/evidence/cdk-diff-before.txt", "docs/WRITEUP.md"];
   for (const a of artifacts) {
     const src = path.join(root, a);
     if (!fs.existsSync(src)) continue;

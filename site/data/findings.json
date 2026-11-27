@@ -686,7 +686,7 @@
         "scripts/scorecard.ps1"
       ],
       "artifacts": [
-        "cdk-diff-after.txt",
+        "docs/evidence/cdk-diff-after.txt",
         "reports/scorecard-before.json",
         "reports/scorecard-after.json",
         "reports/wa-review-after.md",

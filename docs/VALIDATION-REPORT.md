@@ -8,7 +8,7 @@ H1 (High): the deploy role `warfix-dev-deploy-role` had `IAMFullAccess`, `AWSLam
 
 ## 2. The change
 
-One CDK change, `cdk diff` shown before deploy (`cdk-diff-after.txt`), human-approved:
+One CDK change, `cdk diff` shown before deploy (`docs/evidence/cdk-diff-after.txt`), human-approved:
 
 - Removed the four managed policies.
 - Added an inline policy scoped to the one function, table and API; `iam:PassRole` only for the function role and only to Lambda.
@@ -61,7 +61,7 @@ Only `iam:CreateUser` plus the attach step was ever attacked for real. The other
 
 The after column is a **full second run** of the official skill on the current state (`reports/wa-review-after-full.md`, 52 of 52). The corpus was re-acquired live and is identical to the first run. The report's own tally is checked by a test that parses its ledger.
 
-The second run also corrected an error of mine. SECURITY.md and README had said CloudFront enforces TLS 1.2 or later. The live distribution reports `MinimumProtocolVersion: TLSv1`, because the default `cloudfront.net` certificate ignores that setting. It is now finding L7, and the docs are fixed.
+The second run also corrected an error of mine. `docs/SECURITY.md` and the README had said CloudFront enforces TLS 1.2 or later. The live distribution reports `MinimumProtocolVersion: TLSv1`, because the default `cloudfront.net` certificate ignores that setting. It is now finding L7, and the docs are fixed.
 
 ## 5b. The other five pillars (first review)
 
