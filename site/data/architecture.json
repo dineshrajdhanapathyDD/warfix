@@ -54,6 +54,12 @@
       ]
     },
     {
+      "service": "AWS Budgets",
+      "resources": [
+        "warfix-dev: MonthlyBudget"
+      ]
+    },
+    {
       "service": "AWS IAM",
       "resources": [
         "warfix-dev-live: LiveFnServiceRole",

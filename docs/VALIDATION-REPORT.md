@@ -85,8 +85,8 @@ Each was shown as a `cdk diff` before deploy (the notes stack diff added a topic
 |---|---|---|
 | G1 | `architecture: ARM_64` on both Lambdas | `get-function-configuration` reports `arm64` for both functions |
 | R1 | Error handling, structured logs, 503 with Retry-After, `Idempotency-Key` with a conditional put | First POST 201, same key again 200 `duplicate:true`, one note stored, malformed key 400 |
-| O1 (partial) | SNS topic and four alarms (errors and 5xx on both APIs) | Four alarms in state OK, each with one notification action. No subscriber yet and no X-Ray |
-| C1 | Budget written in the stack, created only with `-c alertEmail=...` | Not deployed. Needs an email |
+| O1 (partial) | SNS topic and four alarms (errors and 5xx on both APIs), plus an email subscription | Four alarms in state OK, each with one notification action. The email subscription exists but is PendingConfirmation. No X-Ray |
+| C1 | 5 USD monthly budget with 80 percent actual and 100 percent forecast alerts, created when an alert email is supplied | Deployed and read back (name, limit, both alerts). It cannot see spend yet: the `Project` cost allocation tag is Inactive in billing |
 
 Regression check: the security scorecard scored 3/3 again after these changes, so the deploy role can still update the redeployed function and still cannot create an admin. The first cleanup of my own test notes failed silently (PowerShell stripped the quotes from inline JSON); I found it from the script's own output, deleted the leftover notes, fixed the script to pass the key as a file, and confirmed 0 left.
 

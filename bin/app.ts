@@ -18,8 +18,10 @@ const env = { account, region: "us-east-1" };
 const trustedUserName = app.node.tryGetContext("trustedUserName") ?? "DD-IAM-ADMIN";
 const trustedUserArn = app.node.tryGetContext("trustedUserArn") ?? `arn:aws:iam::${account ?? "123456789012"}:user/${trustedUserName}`;
 
-// Optional: -c alertEmail=you@example.com [-c budgetUsd=5] turns on alarm emails and the monthly budget alert.
-const alertEmail: string | undefined = app.node.tryGetContext("alertEmail");
+// Optional: -c alertEmail=you@example.com (or the WARFIX_ALERT_EMAIL environment variable) turns on alarm emails and the
+// monthly budget alert. Add -c budgetUsd=5 to change the budget. The address is never stored in this repository.
+// Warning: deploying warfix-dev WITHOUT it removes the subscription and the budget, so keep the variable set.
+const alertEmail: string | undefined = app.node.tryGetContext("alertEmail") ?? process.env.WARFIX_ALERT_EMAIL;
 const budgetUsd = app.node.tryGetContext("budgetUsd") ? Number(app.node.tryGetContext("budgetUsd")) : undefined;
 
 new WarfixStack(app, "warfix-dev", { mode, trustedUserArn, env, alertEmail, budgetUsd });

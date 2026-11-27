@@ -364,7 +364,7 @@
       "resourceType": "Monitoring",
       "impact": "Failures and abuse are found by users, not by the team.",
       "recommendation": "Alarm on 5xx, Lambda errors and throttles with an SNS email, add structured logs, and turn on X-Ray tracing.",
-      "resolution": "Done: four alarms (notes and live Lambda errors and API 5xx) notify an SNS topic, and the notes handler logs structured JSON. Not done: nobody is subscribed until an alert email is provided, and X-Ray tracing is not enabled.",
+      "resolution": "Done: four alarms (notes and live Lambda errors and API 5xx) notify an SNS topic, and the notes handler logs structured JSON. An email subscription is deployed but still PendingConfirmation, so nobody receives alerts until the confirmation link is clicked. X-Ray tracing is not enabled.",
       "status": "In progress",
       "remediationId": "RM4"
     },
@@ -585,8 +585,8 @@
       "resourceType": "Account billing",
       "impact": "Unexpected spend would be found on the invoice.",
       "recommendation": "Add an AWS Budget with an email alert.",
-      "resolution": "The budget is written in the CDK stack but only created when an alert email is supplied (-c alertEmail=...). It is not deployed.",
-      "status": "Open"
+      "resolution": "A 5 USD monthly budget with an 80 percent actual and a 100 percent forecast alert is deployed. It cannot see any spend yet: it filters on the Project=warfix tag, and the Project cost allocation tag is Inactive in billing, so it needs to be activated (an account-wide setting, and tag data takes up to a day to appear). The alert email subscription also needs confirming.",
+      "status": "In progress"
     },
     {
       "id": "G1",
@@ -817,12 +817,12 @@
         {
           "stage": "Verified",
           "state": "pending",
-          "detail": "Not complete: nobody is subscribed until an alert email is provided, and X-Ray tracing is not enabled."
+          "detail": "Not complete: the email subscription is PendingConfirmation (nobody is notified yet), and X-Ray tracing is not enabled."
         }
       ],
       "evidence": {
         "before": "No alarm, topic or notification resource in any stack; the notes handler wrote no log lines.",
-        "after": "Deployed: warfix-dev-notes-fn-errors, warfix-dev-notes-api-5xx, warfix-dev-live-fn-errors, warfix-dev-live-api-5xx, each OK with one SNS action. No email subscription yet."
+        "after": "Deployed: warfix-dev-notes-fn-errors, warfix-dev-notes-api-5xx, warfix-dev-live-fn-errors, warfix-dev-live-api-5xx, each OK with one SNS action. One email subscription exists, status PendingConfirmation."
       },
       "filesChanged": [
         "lib/warfix-stack.ts",

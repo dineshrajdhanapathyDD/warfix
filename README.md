@@ -38,7 +38,7 @@ Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Arch
 | `warfix-dev-site` | Private S3 bucket behind CloudFront (origin access control) serving `site/` |
 | `warfix-dev-live` | Live check API: one Lambda, three routes (`/health`, `/check`, `/explain`), least-privilege role, throttled, arm64, two alarms |
 
-Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, GitHub Actions OIDC, and the AWS Budget (written in the stack, but only created when you pass `-c alertEmail=you@example.com`). The four alarms are deployed, but nobody receives their notifications until an alert email is supplied. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, GitHub Actions OIDC, and X-Ray. The four alarms, the SNS topic and a 5 USD monthly AWS Budget are deployed, but they are not fully working yet: the email subscription must be confirmed from the confirmation email, and the budget cannot see spend until the `Project` cost allocation tag is activated in billing. Pass your address with `-c alertEmail=...` or the `WARFIX_ALERT_EMAIL` environment variable (it is never stored in the repository, and deploying `warfix-dev` without it removes the subscription and the budget). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Prerequisites
 

@@ -211,7 +211,7 @@
       "recommendation": "Alarm on 5xx, Lambda errors and throttles with an SNS email, add structured logs, and turn on X-Ray tracing.",
       "resource": "All stacks",
       "status": "In progress",
-      "resolution": "Done: four alarms (notes and live Lambda errors and API 5xx) notify an SNS topic, and the notes handler logs structured JSON. Not done: nobody is subscribed until an alert email is provided, and X-Ray tracing is not enabled."
+      "resolution": "Done: four alarms (notes and live Lambda errors and API 5xx) notify an SNS topic, and the notes handler logs structured JSON. An email subscription is deployed but still PendingConfirmation, so nobody receives alerts until the confirmation link is clicked. X-Ray tracing is not enabled."
     },
     {
       "id": "O2",
@@ -337,8 +337,8 @@
       "impact": "Unexpected spend would be found on the invoice.",
       "recommendation": "Add an AWS Budget with an email alert.",
       "resource": "AWS account billing",
-      "status": "Open",
-      "resolution": "The budget is written in the CDK stack but only created when an alert email is supplied (-c alertEmail=...). It is not deployed."
+      "status": "In progress",
+      "resolution": "A 5 USD monthly budget with an 80 percent actual and a 100 percent forecast alert is deployed. It cannot see any spend yet: it filters on the Project=warfix tag, and the Project cost allocation tag is Inactive in billing, so it needs to be activated (an account-wide setting, and tag data takes up to a day to appear). The alert email subscription also needs confirming."
     },
     {
       "id": "G1",
