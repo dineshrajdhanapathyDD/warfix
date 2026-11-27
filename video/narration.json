@@ -1,0 +1,43 @@
+{
+  "voice": "Matthew",
+  "engine": "generative",
+  "languageCode": "en-US",
+  "scenes": [
+    {
+      "id": "intro",
+      "text": "This is Warfix. I asked an AI agent to review my AWS build with the Well-Architected Review skill from Agent Toolkit. This dashboard shows what the skill found, what I fixed, and the proof."
+    },
+    {
+      "id": "skill",
+      "text": "The skill reads the code, fetches the live framework from the AWS documentation, and checks every best practice. Across all six pillars, that is two hundred and sixteen best practices, and no high risk findings left after my fix."
+    },
+    {
+      "id": "finding",
+      "text": "The one high risk finding was my deploy role. It carried I A M Full Access and three other broad policies, so anything running as that role could create an admin user. The finding names the exact file and lines. I chose it because it was the only high finding, and because I could test it."
+    },
+    {
+      "id": "before",
+      "text": "I did not take the review's word for it. I wrote a test that assumes the role and tries to create an admin user. Before the fix, it worked. Two of three checks passed, and a real admin user was created, then deleted."
+    },
+    {
+      "id": "fix",
+      "text": "The fix is one change. I removed the four full access policies, added a policy scoped to one function, one table and one A P I, and added a permissions boundary that blocks I A M writes. I reviewed the C D K diff before deploying."
+    },
+    {
+      "id": "after",
+      "text": "Same test, unchanged. Now creating the admin user is denied, the deploy still works, and the A P I is healthy. Three of three."
+    },
+    {
+      "id": "live",
+      "text": "You can check it yourself on the live page. This replays nine actions through the I A M policy simulator, which creates nothing. With the old policies, eight of eight escalation paths were open. With the fixed role, none of the eight, and the legitimate deploy is still allowed."
+    },
+    {
+      "id": "more",
+      "text": "I also fixed the Graviton and error handling findings, and added alarms with email alerts. Each one has its own before and after."
+    },
+    {
+      "id": "close",
+      "text": "To be honest about the limits. Only one fix was proven with a real attack test, the notes A P I is public by design for this demo, and the scores are the agent's judgment. The code and the reports are linked below. Thanks for watching."
+    }
+  ]
+}
