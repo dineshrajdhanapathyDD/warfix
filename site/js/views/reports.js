@@ -4,6 +4,7 @@ import { notice, pageHead } from "../lib/ui.js";
 const FILES = [
   ["wa-review-before.md", "Security pillar review before the fix (52 of 52 best practices), written by the coding agent with the official skill."],
   ["wa-review-after-full.md", "Full second run of the skill on the current state (52 of 52 best practices). Includes the CloudFront TLS finding."],
+  ["wa-review-other-pillars.md", "First review of the other five pillars: Operational Excellence, Reliability, Performance Efficiency, Cost Optimization, Sustainability (164 of 164 best practices)."],
   ["wa-review-after.md", "Earlier targeted re-assessment of five best practices. Superseded by the full second run."],
   ["scorecard-before.json", "Command-line security test result before the fix (2 of 3)."],
   ["scorecard-after.json", "Same test after the fix (3 of 3)."],

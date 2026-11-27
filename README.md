@@ -26,7 +26,7 @@ The review is run by the coding agent with the official `aws-well-architected-re
 Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Architecture, Reports, Settings.
 
 - **Data is generated from the real files** (`scripts/build-data.mjs` reads `reports/*.md` and the scorecard JSON into `site/data/`). The build fails if a finding points at a best practice that is not in the review.
-- **Only the Security pillar was reviewed** (52 of 52 best practices). The other five pillars show "Not yet reviewed".
+- **All six pillars are reviewed** by the official skill: Security twice (52 best practices, before and after the fix) and the other five once (164 best practices). That is 216 best practices and 24 findings: 0 High, 9 Medium, 14 Low. Scores: Security 3→4, Operational Excellence 2, Reliability 3, Performance Efficiency 3, Cost Optimization 3, Sustainability 3 (the agent's judgment under the skill's rubric). The reports are in `reports/`.
 - **Live Replay** calls a read-only API that uses the IAM policy simulator on the old four policies and on the deployed role. It creates and changes nothing. The real attack results are shown from the recorded command-line runs.
 - **AI explainer** (Amazon Bedrock, Nova 2 Lite) explains one saved finding. It accepts only finding ids, output is validated, and it is always labelled AI-generated and not evidence.
 
@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File scripts/scorecard.ps1 -Label after    #
 
 # Dashboard and live API
 npx cdk deploy warfix-dev-live
-node scripts/api-integration.mjs <LiveApiUrl>      # 9 integration checks against the deployed API
+node scripts/api-integration.mjs <LiveApiUrl>      # 10 integration checks against the deployed API
 npx cdk deploy warfix-dev-site
 ```
 
@@ -69,7 +69,7 @@ The scorecard assumes the deploy role and tries to create IAM user `warfix-attac
 
 ## Tests
 
-`npm test` runs 34 tests:
+`npm test` runs 43 tests:
 - **Data integrity:** 52 unique best practices, status counts match the report, finding severity counts match, scorecard files support the 2/3 and 3/3 claims, planned services are never listed as deployed.
 - **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation.
 - **UI logic:** finding and best-practice filters, remediation progress.

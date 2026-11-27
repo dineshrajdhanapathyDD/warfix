@@ -17,7 +17,16 @@ async function t(name, fn) {
     results.push({ name, ok: false, error: e.message });
   }
 }
-const post = (path, body, headers = {}) => fetch(base + path, { method: "POST", headers: { "content-type": "application/json", origin, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+// /explain is throttled to 1 request per second (burst 2) to cap Bedrock cost, so the test paces its calls instead of tripping the limit.
+let lastExplain = 0;
+const post = async (path, body, headers = {}) => {
+  if (path === "/explain") {
+    const wait = lastExplain + 1300 - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastExplain = Date.now();
+  }
+  return fetch(base + path, { method: "POST", headers: { "content-type": "application/json", origin, ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+};
 
 await t("GET /health reports the notes API reachable", async () => {
   const r = await fetch(base + "/health", { headers: { origin } });
@@ -70,6 +79,14 @@ await t("POST /explain returns a validated explanation and is labelled AI-genera
   assert.equal(j.generated, true);
   assert.match(j.disclaimer, /not verified evidence/i);
   for (const k of ["summary", "why_it_matters", "next_step"]) assert.ok(typeof j.explanation[k] === "string" && j.explanation[k].length > 0);
+});
+
+await t("POST /explain works for findings from the other five pillars (P1, G1)", async () => {
+  for (const id of ["P1", "G1"]) {
+    const r = await post("/explain", { findingId: id });
+    assert.equal(r.status, 200, `${id} returned ${r.status}`);
+    assert.equal((await r.json()).findingId, id);
+  }
 });
 
 await t("POST /explain works for the findings added by the second review (L7, L8)", async () => {

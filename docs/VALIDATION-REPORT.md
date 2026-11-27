@@ -63,12 +63,26 @@ The after column is a **full second run** of the official skill on the current s
 
 The second run also corrected an error of mine. SECURITY.md and README had said CloudFront enforces TLS 1.2 or later. The live distribution reports `MinimumProtocolVersion: TLSv1`, because the default `cloudfront.net` certificate ignores that setting. It is now finding L7, and the docs are fixed.
 
+## 5b. The other five pillars (first review)
+
+`reports/wa-review-other-pillars.md`: 164 of 164 best practices, 39 questions, inventory re-acquired live and checked against the ledger (no missing, extra or duplicate IDs). Status counts: 31 Implemented, 65 Partially Implemented, 31 Not Implemented, 18 Not Applicable, 19 Cannot Determine. Findings: 0 High, 5 Medium, 6 Low. Every Medium row is covered by a finding, enforced by a test.
+
+| Pillar | Score | Main finding |
+|---|---|---|
+| Operational Excellence | 2 | O1 no alarms, tracing or structured logs; O2 no automated deployment |
+| Reliability | 3 | R1 notes handler has no error handling and POST is not idempotent |
+| Performance Efficiency | 3 | P1 every note uses one partition key (`NOTE`) |
+| Cost Optimization | 3 | C1 no budget alert; G1 Lambdas run on x86_64 with unmeasured memory |
+| Sustainability | 3 | S1 no efficiency measurement |
+
+These are findings, not fixes. None of them was implemented. The scores are the agent's judgment.
+
 ## 6. Automated tests
 
 | Suite | Command | Result |
 |---|---|---|
-| Data, Lambda logic, UI logic, CDK IAM assertions | `npm test` | 34 passed, 0 failed |
-| Deployed live API | `node scripts/api-integration.mjs <url>` | 9 of 9 passed |
+| Data, Lambda logic, UI logic, CDK IAM assertions | `npm test` | 43 passed, 0 failed |
+| Deployed live API | `node scripts/api-integration.mjs <url>` | 10 of 10 passed |
 | All 8 dashboard views | browser script against the local preview and against the deployed site | all rendered on both, no runtime or console errors |
 | Deployed dashboard | browser at the CloudFront origin: header health, Run Security Test, Findings, Explain with AI | "API healthy", 8/8 → 0/8 shown, explanation returned, no console errors, CORS working |
 
@@ -76,7 +90,7 @@ A bug found by the deployed test and fixed: "Run Security Test" triggered two re
 
 ## 7. Not validated
 
-- The other five Well-Architected pillars were not reviewed.
+- The other five pillars were reviewed once, so there is no before and after for them. Their fixes (alarms, error handling, partition key, budget, arm64) are not implemented.
 - The 4/5 maturity score is the agent's judgment under the skill's rubric.
 - No automated browser test file is committed; the browser checks were run by script and are not repeatable from the repo.
 - The AI explanation is a model output. It was checked for faithfulness by reading it once per finding tested (H1, M1), not systematically.

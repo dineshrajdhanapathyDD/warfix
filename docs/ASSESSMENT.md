@@ -1,5 +1,7 @@
 # Warfix 2.0: Phase 1 technical assessment and plan
 
+> **Superseded in part (2026-11-27):** this is the Phase 1 snapshot. Since then a full second Security review and a first review of the other five pillars were run, so all six pillars are now reviewed. See eports/ and docs/VALIDATION-REPORT.md.
+
 Date: 2026-11-27. Source of truth: this repository and the deployed stacks in account <account-id>, us-east-1.
 
 ## 1. What exists today (verified)

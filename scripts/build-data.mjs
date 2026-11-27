@@ -57,11 +57,29 @@ export function parseLedger(md) {
 /** Parse the per-question table of the before report. */
 export function parseQuestions(md) {
   return tableRows(section(md, "## Per-question assessment"))
-    .filter((c) => /^SEC\d{2}\b/.test(c[0]))
+    .filter((c) => /^[A-Z]{2,5}\d{2}\s/.test(c[0]))
     .map((c) => {
-      const m = c[0].match(/^(SEC\d{2})\s+(.*)$/);
+      const m = c[0].match(/^([A-Z]{2,5}\d{2})\s+(.*)$/);
       return { id: m[1], title: m[2], status: clean(c[1]), risk: clean(c[2]) };
     });
+}
+
+/** Parse the "Pillar scorecard" table: lower-cased pillar name -> integer score 1-5. */
+export function parsePillarScores(md) {
+  const out = {};
+  for (const c of tableRows(section(md, "## Pillar scorecard"))) {
+    const score = Number(c[1]);
+    if (c.length >= 2 && Number.isInteger(score) && score >= 1 && score <= 5) out[c[0].toLowerCase()] = score;
+  }
+  return out;
+}
+
+/** Pillar name for a question id such as OPS03 or SEC11. */
+export function pillarOf(questionId) {
+  const prefix = questionId.replace(/\d+$/, "");
+  const p = PILLARS.find((x) => x.prefix === prefix);
+  if (!p) throw new Error(`No pillar for question ${questionId}`);
+  return p.name;
 }
 
 /** Parse the delta table of the after report: BP id -> after status. */
@@ -148,15 +166,36 @@ export function build() {
   const questions = parseQuestions(beforeMd);
   const afterLedger = parseLedger(afterFullMd); // full second run of the skill on the current state
 
+  const otherMd = fs.readFileSync(path.join(root, "reports/wa-review-other-pillars.md"), "utf8");
+  const otherLedger = parseLedger(otherMd); // first review of the other five pillars
+  const otherQuestions = parseQuestions(otherMd);
+
   const ids = new Set(ledger.map((r) => r.id));
   const afterById = new Map(afterLedger.map((r) => [r.id, r]));
   if (afterLedger.length !== ledger.length) throw new Error(`After ledger has ${afterLedger.length} rows, expected ${ledger.length}`);
   for (const id of ids) if (!afterById.has(id)) throw new Error(`After ledger is missing ${id}`);
-  for (const f of curated.findings) for (const bp of f.bps) if (!ids.has(bp)) throw new Error(`Finding ${f.id} references unknown BP ${bp}`);
 
-  const bps = ledger.map((r) => ({ ...r, statusAfter: afterById.get(r.id).status, riskAfter: afterById.get(r.id).risk, evidenceAfter: afterById.get(r.id).evidence, recommendationAfter: afterById.get(r.id).recommendation }));
+  const securityBps = ledger.map((r) => ({
+    ...r,
+    pillar: "Security",
+    reviewedBefore: true,
+    statusAfter: afterById.get(r.id).status,
+    riskAfter: afterById.get(r.id).risk,
+    evidenceAfter: afterById.get(r.id).evidence,
+    recommendationAfter: afterById.get(r.id).recommendation,
+  }));
+  const otherBps = otherLedger.map((r) => ({ ...r, pillar: pillarOf(r.question), reviewedBefore: false, statusAfter: r.status, riskAfter: r.risk, evidenceAfter: r.evidence, recommendationAfter: r.recommendation }));
+  const bps = [...securityBps, ...otherBps];
+  const allIds = new Set(bps.map((r) => r.id));
+  if (allIds.size !== bps.length) throw new Error("Duplicate BP ids across reviews");
+  for (const f of curated.findings) for (const bp of f.bps) if (!allIds.has(bp)) throw new Error(`Finding ${f.id} references unknown BP ${bp}`);
+
   const before = countStatuses(ledger);
-  const after = countStatuses(bps.map((r) => ({ status: r.statusAfter })));
+  const after = countStatuses(securityBps.map((r) => ({ status: r.statusAfter })));
+  const byPillar = Object.fromEntries(PILLARS.map((p) => [p.name, countStatuses(bps.filter((b) => b.pillar === p.name).map((b) => ({ status: b.statusAfter })))]));
+  const allQuestions = [...questions.map((q) => ({ ...q, pillar: "Security" })), ...otherQuestions.map((q) => ({ ...q, pillar: pillarOf(q.id) }))];
+  const scoresBefore = parsePillarScores(beforeMd);
+  const scoresAfter = { ...parsePillarScores(afterFullMd), ...parsePillarScores(otherMd) };
 
   const sb = readJson("reports/scorecard-before.json");
   const sa = readJson("reports/scorecard-after.json");
@@ -165,17 +204,23 @@ export function build() {
   const deployed = deriveArchitecture(deployedFile.stacks, path.join(root, "cdk.out"));
 
   const review = {
-    generatedFrom: ["reports/wa-review-before.md", "reports/wa-review-after-full.md"],
+    generatedFrom: ["reports/wa-review-before.md", "reports/wa-review-after-full.md", "reports/wa-review-other-pillars.md"],
     skill: "aws-well-architected-review (Agent Toolkit for AWS)",
     note: "The review was run by the coding agent with the official skill. This dashboard only presents its saved output.",
-    pillars: PILLARS.map((p) => ({
-      ...p,
-      reviewed: p.id === "security",
-      bpCount: p.id === "security" ? ledger.length : null,
-      questionCount: p.id === "security" ? questions.length : null,
-    })),
-    questions,
-    statusCounts: { before, after },
+    pillars: PILLARS.map((p) => {
+      const rows = bps.filter((b) => b.pillar === p.name);
+      const qs = allQuestions.filter((q) => q.pillar === p.name);
+      return {
+        ...p,
+        reviewed: rows.length > 0,
+        bpCount: rows.length || null,
+        questionCount: qs.length || null,
+        score: scoresAfter[p.name.toLowerCase()] ?? null,
+        scoreBefore: scoresBefore[p.name.toLowerCase()] ?? null,
+      };
+    }),
+    questions: allQuestions,
+    statusCounts: { before, after, byPillar },
     severity: { before: severityCounts(curated.findings, "before"), after: severityCounts(curated.findings, "after") },
     maturity: { before: "3/5", after: "4/5 (full second run)" },
     history: curated.history,
@@ -202,7 +247,7 @@ export function build() {
   write("lambda/live/findings.json", { findings: curated.findings.map(({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource }) => ({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource })) });
 
   // Copy report artifacts so the dashboard can link to them.
-  const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/wa-review-after-full.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "cdk-diff-after.txt", "cdk-diff-before.txt", "WRITEUP.md"];
+  const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/wa-review-after-full.md", "reports/wa-review-other-pillars.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "cdk-diff-after.txt", "cdk-diff-before.txt", "WRITEUP.md"];
   for (const a of artifacts) {
     const src = path.join(root, a);
     if (!fs.existsSync(src)) continue;

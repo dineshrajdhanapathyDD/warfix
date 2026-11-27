@@ -11,7 +11,7 @@ const bps = JSON.parse(fs.readFileSync(path.join(root, "site/data/bps.json"), "u
 
 test("filterFindings by severity, status and resource type", () => {
   assert.equal(filterFindings(findings, { severity: "High" }).length, 1);
-  assert.equal(filterFindings(findings, { severity: "Medium" }).length, 4);
+  assert.equal(filterFindings(findings, { severity: "Medium" }).length, 9);
   assert.equal(filterFindings(findings, { status: "Verified" }).length, 1);
   assert.equal(filterFindings(findings, { severity: "High", status: "Open" }).length, 0);
   assert.ok(filterFindings(findings, { resourceType: "IAM role" }).length >= 2);
@@ -19,26 +19,29 @@ test("filterFindings by severity, status and resource type", () => {
 });
 
 test("filterFindings returns nothing for an unknown pillar", () => {
-  assert.equal(filterFindings(findings, { pillar: "Reliability" }).length, 0);
+  assert.equal(filterFindings(findings, { pillar: "Nonexistent pillar" }).length, 0);
+  assert.equal(filterFindings(findings, { pillar: "Reliability" }).length, 3);
 });
 
 test("filterBps by question and risk", () => {
   assert.equal(filterBps(bps, { question: "SEC03" }).length, 5);
   assert.ok(filterBps(bps, { risk: "High" }).every((b) => b.risk === "High"));
-  assert.equal(filterBps(bps, {}).length, 52);
+  assert.equal(filterBps(bps, {}).length, 216);
+  assert.equal(filterBps(bps, { pillar: "Reliability" }).length, 63);
+  assert.equal(filterBps(bps, { pillar: "Security" }).length, 52);
 });
 
 test("unique and countBy", () => {
-  assert.deepEqual(unique(findings, "pillar"), ["Security"]);
-  assert.equal(countBy(findings, "severity").Low, 8);
+  assert.deepEqual(unique(findings, "pillar"), ["Cost Optimization", "Operational Excellence", "Performance Efficiency", "Reliability", "Security", "Sustainability"]);
+  assert.equal(countBy(findings, "severity").Low, 14);
 });
 
 test("remediation progress reflects verified findings only", () => {
   const p = remediationProgress(findings);
   assert.equal(p.verified, 1);
-  assert.equal(p.total, 13);
-  assert.equal(p.open, 12);
-  assert.equal(p.percent, 8);
+  assert.equal(p.total, 24);
+  assert.equal(p.open, 23);
+  assert.equal(p.percent, 4);
 });
 
 test("sortFindings puts High before Medium before Low", () => {

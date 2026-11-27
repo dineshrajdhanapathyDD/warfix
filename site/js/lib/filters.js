@@ -13,6 +13,7 @@ export function filterFindings(findings, f = {}) {
 export function filterBps(bps, f = {}) {
   return bps.filter(
     (x) =>
+      (!f.pillar || x.pillar === f.pillar) &&
       (!f.question || x.question === f.question) &&
       (!f.status || x.statusAfter === f.status || x.status === f.status) &&
       (!f.risk || x.risk === f.risk)

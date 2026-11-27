@@ -177,6 +177,173 @@
       "impact": "Model output is checked only by local rules.",
       "recommendation": "Add a Bedrock Guardrail if the explainer ever accepts free text.",
       "resource": "Lambda warfix-dev-live-fn"
+    },
+    {
+      "id": "O1",
+      "severity": "Medium",
+      "pillar": "Operational Excellence",
+      "bps": [
+        "OPS01-BP01",
+        "OPS01-BP04",
+        "OPS06-BP01",
+        "REL06-BP01",
+        "REL06-BP03",
+        "REL11-BP01",
+        "REL11-BP06",
+        "PERF05-BP01"
+      ],
+      "title": "Operations are blind: no alarms, notifications, tracing or structured logs",
+      "description": "No CloudWatch alarm, dashboard, notification or tracing exists in any stack, and the notes handler writes no log lines. A failing API or a Bedrock outage would go unnoticed.",
+      "impact": "Failures and abuse are found by users, not by the team.",
+      "recommendation": "Alarm on 5xx, Lambda errors and throttles with an SNS email, add structured logs, and turn on X-Ray tracing.",
+      "resource": "All stacks"
+    },
+    {
+      "id": "O2",
+      "severity": "Medium",
+      "pillar": "Operational Excellence",
+      "bps": [
+        "OPS03-BP01",
+        "OPS03-BP04",
+        "REL08-BP05"
+      ],
+      "title": "No automated deployment",
+      "description": "CI runs synth and tests, but deployments are manual cdk deploy commands from a workstation.",
+      "impact": "Deploys depend on one person and one machine, with no audit trail beyond the repository.",
+      "recommendation": "Add a deploy job that uses GitHub OIDC to a role built with the same scoped-role and boundary pattern.",
+      "resource": "Repository CI/CD"
+    },
+    {
+      "id": "O3",
+      "severity": "Low",
+      "pillar": "Operational Excellence",
+      "bps": [
+        "OPS04-BP01",
+        "OPS04-BP02",
+        "REL08-BP04"
+      ],
+      "title": "No safe deployment strategy or automatic rollback",
+      "description": "There are no Lambda versions, aliases or CodeDeploy configuration. Rollback is a redeploy.",
+      "impact": "A bad release reaches all traffic at once.",
+      "recommendation": "Use versions and aliases with a gradual shift and an alarm-based rollback.",
+      "resource": "Lambda warfix-dev-notes-fn"
+    },
+    {
+      "id": "O4",
+      "severity": "Low",
+      "pillar": "Operational Excellence",
+      "bps": [
+        "OPS03-BP03",
+        "OPS03-BP05"
+      ],
+      "title": "No linter or dependency-update automation",
+      "description": "The repository has tests and strict TypeScript but no linter, formatter or Dependabot.",
+      "impact": "Style drift and stale dependencies go unnoticed.",
+      "recommendation": "Add ESLint, Prettier and Dependabot.",
+      "resource": "Repository"
+    },
+    {
+      "id": "R1",
+      "severity": "Medium",
+      "pillar": "Reliability",
+      "bps": [
+        "REL04-BP04",
+        "REL05-BP03",
+        "REL05-BP05"
+      ],
+      "title": "Notes handler has no error handling and POST is not idempotent",
+      "description": "DynamoDB calls are not wrapped in try/catch, so a throttle or timeout becomes a bare API Gateway 502 with no log. Each POST creates a new random id, so a client retry creates a duplicate note.",
+      "impact": "Transient errors surface as opaque failures and retries create duplicates.",
+      "recommendation": "Catch and log errors, return a JSON 5xx, accept a client idempotency key and use a conditional put.",
+      "resource": "Lambda warfix-dev-notes-fn"
+    },
+    {
+      "id": "R2",
+      "severity": "Low",
+      "pillar": "Reliability",
+      "bps": [
+        "REL07-BP04",
+        "REL12-BP03",
+        "REL12-BP04",
+        "REL08-BP03",
+        "PERF05-BP02"
+      ],
+      "title": "No load, scalability or resilience tests",
+      "description": "Tests cover logic, IAM policies and the deployed API, but nothing exercises load or failure.",
+      "impact": "Behavior under load or failure is unknown.",
+      "recommendation": "Add a simple load test of both APIs and one fault test.",
+      "resource": "Repository tests"
+    },
+    {
+      "id": "R3",
+      "severity": "Low",
+      "pillar": "Reliability",
+      "bps": [
+        "REL05-BP07"
+      ],
+      "title": "No emergency lever",
+      "description": "There is no kill switch or read-only mode to shed load quickly.",
+      "impact": "Stopping abuse needs a redeploy.",
+      "recommendation": "Add a read-only flag read from an environment variable or parameter.",
+      "resource": "Lambda warfix-dev-notes-fn"
+    },
+    {
+      "id": "P1",
+      "severity": "Medium",
+      "pillar": "Performance Efficiency",
+      "bps": [
+        "PERF03-BP04",
+        "PERF03-BP02"
+      ],
+      "title": "One partition key for all data",
+      "description": "Every note is written with partition key NOTE and listed with the same key, so all traffic targets one DynamoDB partition key. The list is limited to 50 items with no pagination.",
+      "impact": "A single key is limited to about 1,000 writes and 3,000 reads per second, which caps scale.",
+      "recommendation": "Use a natural key such as an owner id or shard the key, and paginate.",
+      "resource": "DynamoDB warfix-dev-notes"
+    },
+    {
+      "id": "C1",
+      "severity": "Medium",
+      "pillar": "Cost Optimization",
+      "bps": [
+        "COST01-BP01",
+        "COST02-BP03"
+      ],
+      "title": "No budget or spend alert",
+      "description": "Two public APIs and a Bedrock call sit behind throttles and caches, but nothing reports spend.",
+      "impact": "Unexpected spend would be found on the invoice.",
+      "recommendation": "Add an AWS Budget with an email alert.",
+      "resource": "AWS account billing"
+    },
+    {
+      "id": "G1",
+      "severity": "Low",
+      "pillar": "Cost Optimization",
+      "bps": [
+        "SUS03-BP04",
+        "COST06-BP02",
+        "PERF02-BP03",
+        "SUS03-BP01"
+      ],
+      "title": "Lambdas run on x86_64 with unmeasured memory sizes",
+      "description": "Neither function sets an architecture, so both use x86_64. Memory is 128 MB and 256 MB, set without measurement. Graviton (arm64) is cheaper per request and more efficient.",
+      "impact": "Higher cost and energy use per request than necessary.",
+      "recommendation": "Set architecture to ARM_64 on both functions and right-size memory from measurements.",
+      "resource": "Lambda functions"
+    },
+    {
+      "id": "S1",
+      "severity": "Low",
+      "pillar": "Sustainability",
+      "bps": [
+        "SUS01-BP01",
+        "SUS01-BP02"
+      ],
+      "title": "No resource-efficiency or sustainability measurement",
+      "description": "No metric or dashboard shows resource usage efficiency or environmental impact.",
+      "impact": "Efficiency improvements cannot be shown.",
+      "recommendation": "Track invocations per request and use the Customer Carbon Footprint Tool.",
+      "resource": "All stacks"
     }
   ]
 }

@@ -1,7 +1,8 @@
 {
   "generatedFrom": [
     "reports/wa-review-before.md",
-    "reports/wa-review-after-full.md"
+    "reports/wa-review-after-full.md",
+    "reports/wa-review-other-pillars.md"
   ],
   "skill": "aws-well-architected-review (Agent Toolkit for AWS)",
   "note": "The review was run by the coding agent with the official skill. This dashboard only presents its saved output.",
@@ -10,9 +11,11 @@
       "id": "operational-excellence",
       "name": "Operational Excellence",
       "prefix": "OPS",
-      "reviewed": false,
-      "bpCount": null,
-      "questionCount": null
+      "reviewed": true,
+      "bpCount": 28,
+      "questionCount": 7,
+      "score": 2,
+      "scoreBefore": null
     },
     {
       "id": "security",
@@ -20,39 +23,49 @@
       "prefix": "SEC",
       "reviewed": true,
       "bpCount": 52,
-      "questionCount": 11
+      "questionCount": 11,
+      "score": 4,
+      "scoreBefore": 3
     },
     {
       "id": "reliability",
       "name": "Reliability",
       "prefix": "REL",
-      "reviewed": false,
-      "bpCount": null,
-      "questionCount": null
+      "reviewed": true,
+      "bpCount": 63,
+      "questionCount": 13,
+      "score": 3,
+      "scoreBefore": null
     },
     {
       "id": "performance-efficiency",
       "name": "Performance Efficiency",
       "prefix": "PERF",
-      "reviewed": false,
-      "bpCount": null,
-      "questionCount": null
+      "reviewed": true,
+      "bpCount": 26,
+      "questionCount": 5,
+      "score": 3,
+      "scoreBefore": null
     },
     {
       "id": "cost-optimization",
       "name": "Cost Optimization",
       "prefix": "COST",
-      "reviewed": false,
-      "bpCount": null,
-      "questionCount": null
+      "reviewed": true,
+      "bpCount": 33,
+      "questionCount": 10,
+      "score": 3,
+      "scoreBefore": null
     },
     {
       "id": "sustainability",
       "name": "Sustainability",
       "prefix": "SUS",
-      "reviewed": false,
-      "bpCount": null,
-      "questionCount": null
+      "reviewed": true,
+      "bpCount": 14,
+      "questionCount": 4,
+      "score": 3,
+      "scoreBefore": null
     }
   ],
   "questions": [
@@ -60,67 +73,351 @@
       "id": "SEC01",
       "title": "Securely operate your workload",
       "status": "Partially Implemented",
-      "risk": "Low"
+      "risk": "Low",
+      "pillar": "Security"
     },
     {
       "id": "SEC02",
       "title": "Identity management",
       "status": "Partially Implemented",
-      "risk": "Medium"
+      "risk": "Medium",
+      "pillar": "Security"
     },
     {
       "id": "SEC03",
       "title": "Permissions management",
       "status": "Partially Implemented",
-      "risk": "High"
+      "risk": "High",
+      "pillar": "Security"
     },
     {
       "id": "SEC04",
       "title": "Detection",
       "status": "Partially Implemented",
-      "risk": "Medium"
+      "risk": "Medium",
+      "pillar": "Security"
     },
     {
       "id": "SEC05",
       "title": "Protecting networks",
       "status": "Partially Implemented",
-      "risk": "Medium"
+      "risk": "Medium",
+      "pillar": "Security"
     },
     {
       "id": "SEC06",
       "title": "Protecting compute",
       "status": "Partially Implemented",
-      "risk": "Low"
+      "risk": "Low",
+      "pillar": "Security"
     },
     {
       "id": "SEC07",
       "title": "Data classification",
       "status": "Partially Implemented",
-      "risk": "Low"
+      "risk": "Low",
+      "pillar": "Security"
     },
     {
       "id": "SEC08",
       "title": "Protecting data at rest",
       "status": "Partially Implemented",
-      "risk": "Low"
+      "risk": "Low",
+      "pillar": "Security"
     },
     {
       "id": "SEC09",
       "title": "Protecting data in transit",
       "status": "Partially Implemented",
-      "risk": "Medium"
+      "risk": "Medium",
+      "pillar": "Security"
     },
     {
       "id": "SEC10",
       "title": "Incident response",
       "status": "Cannot Determine",
-      "risk": "n/a"
+      "risk": "n/a",
+      "pillar": "Security"
     },
     {
       "id": "SEC11",
       "title": "Application security",
       "status": "Partially Implemented",
-      "risk": "High"
+      "risk": "High",
+      "pillar": "Security"
+    },
+    {
+      "id": "COST01",
+      "title": "Practice cloud financial management",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST02",
+      "title": "Monitor cost and usage",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST03",
+      "title": "Manage the lifecycle of resources",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST04",
+      "title": "Plan for data transfer",
+      "status": "Implemented",
+      "risk": "n/a",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST05",
+      "title": "Evaluate cost when selecting services",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST06",
+      "title": "Select the correct resource type, size, and number",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST07",
+      "title": "Select the best pricing model",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST08",
+      "title": "Manage demand and supply resources",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST09",
+      "title": "Optimize over time",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "COST10",
+      "title": "Automate operations",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Cost Optimization"
+    },
+    {
+      "id": "OPS01",
+      "title": "Observe from multiple perspectives",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "OPS02",
+      "title": "Derive essential insights",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "OPS03",
+      "title": "Adopt change flow processes with quality gates",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "OPS04",
+      "title": "Mitigate deployment risks",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "OPS05",
+      "title": "Establish workload supportability for production",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "OPS06",
+      "title": "Create an effective event response",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "OPS07",
+      "title": "Learn and evolve from events",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Operational Excellence"
+    },
+    {
+      "id": "PERF01",
+      "title": "Validate workload performance requirements",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Performance Efficiency"
+    },
+    {
+      "id": "PERF02",
+      "title": "Compute and hardware",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Performance Efficiency"
+    },
+    {
+      "id": "PERF03",
+      "title": "Data management",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Performance Efficiency"
+    },
+    {
+      "id": "PERF04",
+      "title": "Networking and content delivery",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Performance Efficiency"
+    },
+    {
+      "id": "PERF05",
+      "title": "Monitor, test, and improve workload performance",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Performance Efficiency"
+    },
+    {
+      "id": "REL01",
+      "title": "Manage service quotas and constraints",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL02",
+      "title": "Plan your network topology",
+      "status": "Implemented",
+      "risk": "n/a",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL03",
+      "title": "Design your workload service architecture",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL04",
+      "title": "Design interactions in a distributed system to prevent failures",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL05",
+      "title": "Design interactions in a distributed system to mitigate or withstand failures",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL06",
+      "title": "Monitor workload resources",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL07",
+      "title": "Design your workload to adapt to changes in demand",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL08",
+      "title": "Implement change",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL09",
+      "title": "Back up data",
+      "status": "Partially Implemented",
+      "risk": "n/a",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL10",
+      "title": "Use fault isolation to protect your workload",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL11",
+      "title": "Design your workload to withstand component failures",
+      "status": "Partially Implemented",
+      "risk": "Medium",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL12",
+      "title": "Test reliability",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "REL13",
+      "title": "Plan for Disaster Recovery (DR)",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Reliability"
+    },
+    {
+      "id": "SUS01",
+      "title": "Measure and monitor sustainability",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Sustainability"
+    },
+    {
+      "id": "SUS02",
+      "title": "Optimize resource provisioning",
+      "status": "Implemented",
+      "risk": "n/a",
+      "pillar": "Sustainability"
+    },
+    {
+      "id": "SUS03",
+      "title": "Enhance workload efficiency",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Sustainability"
+    },
+    {
+      "id": "SUS04",
+      "title": "Optimize data and processing",
+      "status": "Partially Implemented",
+      "risk": "Low",
+      "pillar": "Sustainability"
     }
   ],
   "statusCounts": {
@@ -137,6 +434,50 @@
       "Not Implemented": 4,
       "Not Applicable": 7,
       "Cannot Determine": 15
+    },
+    "byPillar": {
+      "Operational Excellence": {
+        "Implemented": 2,
+        "Partially Implemented": 14,
+        "Not Implemented": 8,
+        "Not Applicable": 1,
+        "Cannot Determine": 3
+      },
+      "Security": {
+        "Implemented": 8,
+        "Partially Implemented": 18,
+        "Not Implemented": 4,
+        "Not Applicable": 7,
+        "Cannot Determine": 15
+      },
+      "Reliability": {
+        "Implemented": 15,
+        "Partially Implemented": 21,
+        "Not Implemented": 13,
+        "Not Applicable": 7,
+        "Cannot Determine": 7
+      },
+      "Performance Efficiency": {
+        "Implemented": 5,
+        "Partially Implemented": 8,
+        "Not Implemented": 6,
+        "Not Applicable": 3,
+        "Cannot Determine": 4
+      },
+      "Cost Optimization": {
+        "Implemented": 5,
+        "Partially Implemented": 16,
+        "Not Implemented": 2,
+        "Not Applicable": 6,
+        "Cannot Determine": 4
+      },
+      "Sustainability": {
+        "Implemented": 4,
+        "Partially Implemented": 6,
+        "Not Implemented": 2,
+        "Not Applicable": 1,
+        "Cannot Determine": 1
+      }
     }
   },
   "severity": {
@@ -149,8 +490,8 @@
     "after": {
       "Critical": 0,
       "High": 0,
-      "Medium": 4,
-      "Low": 8
+      "Medium": 9,
+      "Low": 14
     }
   },
   "maturity": {
@@ -178,6 +519,13 @@
       "state": "after",
       "artifact": "reports/wa-review-after-full.md",
       "maturity": "4/5"
+    },
+    {
+      "date": "2026-11-27",
+      "kind": "First review of the other five pillars, all 164 best practices",
+      "state": "first",
+      "artifact": "reports/wa-review-other-pillars.md",
+      "maturity": "OPS 2 · REL 3 · PERF 3 · COST 3 · SUS 3 (of 5)"
     }
   ]
 }

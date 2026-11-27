@@ -42,7 +42,7 @@ export function dashboard(ctx) {
     h(
       "div",
       { class: "grid g4 mb" },
-      h("div", { class: "card" }, h("div", { class: "label" }, "Security maturity"), h("div", { class: "kpi" }, review.maturity.before, h("small", {}, " before")), h("div", { class: "dim" }, `After: ${review.maturity.after}`)),
+      h("div", { class: "card" }, h("div", { class: "label" }, "Security maturity (fixed pillar)"), h("div", { class: "kpi" }, review.maturity.before, h("small", {}, " before")), h("div", { class: "dim" }, `After: ${review.maturity.after}`)),
       h("div", { class: "card" }, h("div", { class: "label" }, "Findings"), h("div", { class: "kpi" }, f.length), h("div", { class: "dim" }, `High ${sev.before.High} → ${sev.after.High} · Medium ${sev.after.Medium} · Low ${sev.after.Low}`)),
       h("div", { class: "card" }, h("div", { class: "label" }, "Remediated"), h("div", { class: "kpi green" }, `${prog.verified}`, h("small", {}, ` of ${prog.total}`)), h("div", { class: "dim" }, `${prog.open} pending recommendations`)),
       h("div", { class: "card" }, h("div", { class: "label" }, "Last review"), h("div", { class: "kpi", style: "font-size:1.25rem" }, last.date), h("div", { class: "dim" }, last.kind))
@@ -66,9 +66,12 @@ export function dashboard(ctx) {
         h("h2", {}, "Findings by pillar"),
         review.pillars.map((p) => {
           const n = f.filter((x) => x.pillar === p.name).length;
-          return p.reviewed ? bar(p.name, n, 11, "#22d3ee") : h("div", { class: "bar-row" }, h("span", {}, p.name), h("span", { class: "dim" }, "Not yet reviewed"), h("span", {}));
+          const max = Math.max(1, ...review.pillars.map((q) => f.filter((x) => x.pillar === q.name).length));
+          return p.reviewed ? bar(p.name, n, max, "#22d3ee") : h("div", { class: "bar-row" }, h("span", {}, p.name), h("span", { class: "dim" }, "Not yet reviewed"), h("span", {}));
         }),
-        h("p", { class: "dim" }, `${reviewed.length} of ${review.pillars.length} pillars reviewed. Unreviewed pillars have no findings recorded, which is not the same as no problems.`)
+        h("div", { class: "label mt" }, "Pillar scores (1 to 5, the agent's judgment under the skill's rubric)"),
+        h("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, review.pillars.filter((p) => p.reviewed && p.score !== null).map((p) => chip(`${p.name} ${p.scoreBefore !== null && p.scoreBefore !== p.score ? `${p.scoreBefore}→${p.score}` : p.score}`, p.score >= 4 ? "c-ok" : p.score === 3 ? "c-Medium" : "c-bad"))),
+        h("p", { class: "dim" }, reviewed.length === review.pillars.length ? `All ${review.pillars.length} pillars reviewed. Security was reviewed twice, the other five once.` : `${reviewed.length} of ${review.pillars.length} pillars reviewed. Unreviewed pillars have no findings recorded, which is not the same as no problems.`)
       )
     ),
 
@@ -92,7 +95,7 @@ export function dashboard(ctx) {
         bar("Verified", prog.verified, prog.total, "#34d399"),
         bar("Open", prog.open, prog.total, "#fbbf24"),
         h("h2", { class: "mt" }, "Review history"),
-        review.history.map((x) => h("div", { class: "check" }, chip(x.state, x.state === "after" ? "c-ok" : "c-bad"), h("div", {}, h("div", {}, `${x.date} · ${x.kind}`), h("div", { class: "dim mono" }, `${x.artifact} · maturity ${x.maturity}`))))
+        review.history.map((x) => h("div", { class: "check" }, chip(x.state, x.state === "after" ? "c-ok" : x.state === "before" ? "c-bad" : "c-info"), h("div", {}, h("div", {}, `${x.date} · ${x.kind}`), h("div", { class: "dim mono" }, `${x.artifact} · maturity ${x.maturity}`))))
       )
     ),
 
