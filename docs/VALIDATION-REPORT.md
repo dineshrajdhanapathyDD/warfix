@@ -85,7 +85,7 @@ Each was shown as a `cdk diff` before deploy (the notes stack diff added a topic
 |---|---|---|
 | G1 | `architecture: ARM_64` on both Lambdas | `get-function-configuration` reports `arm64` for both functions |
 | R1 | Error handling, structured logs, 503 with Retry-After, `Idempotency-Key` with a conditional put | First POST 201, same key again 200 `duplicate:true`, one note stored, malformed key 400 |
-| O1 (partial) | SNS topic and four alarms (errors and 5xx on both APIs), plus an email subscription | Four alarms in state OK, each with one notification action. The email subscription exists but is PendingConfirmation. No X-Ray |
+| O1 (partial) | SNS topic and four alarms (errors and 5xx on both APIs), plus an email subscription | Four alarms in state OK, each with one notification action. The email subscription is confirmed, and a manual test of one alarm was reported by CloudWatch as a successfully executed action (the alarm then reset to OK on its own). Inbox delivery was not verified from here. No X-Ray |
 | C1 | 5 USD monthly budget with 80 percent actual and 100 percent forecast alerts, created when an alert email is supplied | Deployed and read back (name, limit, both alerts). It cannot see spend yet: the `Project` cost allocation tag is Inactive in billing |
 
 Regression check: the security scorecard scored 3/3 again after these changes, so the deploy role can still update the redeployed function and still cannot create an admin. The first cleanup of my own test notes failed silently (PowerShell stripped the quotes from inline JSON); I found it from the script's own output, deleted the leftover notes, fixed the script to pass the key as a file, and confirmed 0 left.
@@ -94,10 +94,12 @@ Regression check: the security scorecard scored 3/3 again after these changes, s
 
 | Suite | Command | Result |
 |---|---|---|
-| Data, Lambda logic, handler, UI logic, CDK assertions | `npm test` | 64 passed, 0 failed |
+| Data, Lambda logic, handler, UI logic, CDK assertions | `npm test` | 67 passed, 0 failed |
 | Deployed live API | `node scripts/api-integration.mjs <url>` | 10 of 10 passed |
 | All 8 dashboard views | browser script against the local preview and against the deployed site | all rendered on both, no runtime or console errors |
 | Deployed dashboard | browser at the CloudFront origin: header health, Run Security Test, Findings, Explain with AI | "API healthy", 8/8 → 0/8 shown, explanation returned, no console errors, CORS working |
+
+A second bug found by the deployed test, and a real alarm. After the follow-up deploys, `POST /check` (the full suite) returned HTTP 500 and the integration test failed 9 of 10, twice in a row. The Lambda log showed `Throttling: Rate exceeded` from the IAM policy simulator: the suite fired 18 simulator calls at once and the code turned the throttle into a bare 500. It had passed earlier by luck. Fix: at most 2 actions in flight, the two calls per action in sequence, adaptive retries (8 attempts), and a throttle now returns 503 with Retry-After instead of 500. Verified before deploying (three local runs, each 200 in 9 to 10 seconds, 8 of 8 open before and 0 of 8 after), then on the deployed API (four calls, all 200) and the integration suite twice (10 of 10 each time). The 500 also tripped the `warfix-dev-live-api-5xx` alarm for real (OK to ALARM at 17:37 IST, notification action executed, back to OK at 17:56), which is the first end-to-end proof that the alerts work. Inbox delivery is not verified from here.
 
 A bug found by the deployed test and fixed: "Run Security Test" triggered two renders and the first result was written into a discarded element. Fixed in `site/js/app.js` and `site/js/views/replay.js`.
 

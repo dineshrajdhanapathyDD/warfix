@@ -22,7 +22,7 @@ Warfix demonstrates one risk: an over-privileged deploy role that can create IAM
 | Gap | Where it shows |
 |---|---|
 | Notes API has no authentication or WAF | Finding M1 |
-| No API access logs. Alarms exist and notify an email subscription, which is unconfirmed until its link is clicked | Finding M2 and O1 |
+| No API access logs. Alarms exist and notify an email subscription, which is confirmed | Finding M2 and O1 |
 | Deploy role is trusted by an IAM user, not a federated CI identity | Finding M4 |
 | Live API is public (read-only, throttled, CORS-limited) | By design for judging; no sign-in exists |
 | `iam:SimulateCustomPolicy` uses resource `*` | AWS limitation |

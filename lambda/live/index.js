@@ -26,7 +26,8 @@ const BEFORE_POLICIES = [
   "arn:aws:iam::aws:policy/AmazonAPIGatewayAdministrator",
 ];
 
-const iam = new IAMClient({});
+// The IAM policy simulator has a low request rate. Retry throttled calls with adaptive backoff, and keep concurrency low (below).
+const iam = new IAMClient({ maxAttempts: 8, retryMode: "adaptive" });
 const bedrock = new BedrockRuntimeClient({});
 
 let beforeDocs = null; // cached for the life of the container
@@ -35,12 +36,13 @@ const CHECK_TTL_MS = 60_000;
 const explainCache = new Map(); // findingId -> { at, payload }
 const EXPLAIN_TTL_MS = 60 * 60_000;
 
-const respond = (statusCode, body) => ({
+const respond = (statusCode, body, extraHeaders) => ({
   statusCode,
   headers: {
     "content-type": "application/json",
     "access-control-allow-origin": ALLOWED_ORIGIN,
     "cache-control": "no-store",
+    ...extraHeaders,
   },
   body: lib.maskAccount(JSON.stringify(body), ACCOUNT), // the account id never leaves the API
 });
@@ -91,9 +93,13 @@ async function runCheck(actionId) {
     return { ...checkCache.body, cached: true };
   }
   const docs = await loadBeforeDocs();
-  const rows = await Promise.all(
-    actions.map(async (a) => {
-      const [b, f] = await Promise.all([simulateBefore(a, docs), simulateAfter(a)]);
+  // At most 2 actions in flight, and each action's two simulator calls run one after the other, so the simulator is never flooded.
+  const rows = await lib.mapLimit(
+    actions,
+    2,
+    async (a) => {
+      const b = await simulateBefore(a, docs);
+      const f = await simulateAfter(a);
       return {
         id: a.id,
         label: a.label,
@@ -105,7 +111,7 @@ async function runCheck(actionId) {
         after: lib.normalizeDecision(f),
         afterDetail: f,
       };
-    })
+    }
   );
   const body = {
     ranAt: new Date().toISOString(),
@@ -196,6 +202,11 @@ exports.handler = async (event) => {
     if (method === "POST" && path === "/explain") return await explain(event.body);
     return respond(404, { error: "not found" });
   } catch (e) {
+    if (lib.isThrottle(e)) {
+      // Not a bug in this API: an AWS service asked us to slow down. Tell the caller to retry instead of reporting a failure.
+      console.warn("throttled", e.name);
+      return respond(503, { error: "busy, retry shortly" }, { "retry-after": "2" });
+    }
     console.error("unhandled", e.name, e.message);
     return respond(500, { error: "internal error" });
   }

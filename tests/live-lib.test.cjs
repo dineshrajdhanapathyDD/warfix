@@ -21,6 +21,33 @@ test("summarize counts open paths", () => {
   assert.equal(s.afterMatchesExpected, false);
 });
 
+test("mapLimit never runs more than the limit at once and keeps order", async () => {
+  let inFlight = 0;
+  let peak = 0;
+  const out = await lib.mapLimit([1, 2, 3, 4, 5, 6, 7, 8, 9], 2, async (n) => {
+    inFlight++;
+    peak = Math.max(peak, inFlight);
+    await new Promise((r) => setTimeout(r, 5));
+    inFlight--;
+    return n * 10;
+  });
+  assert.equal(peak, 2);
+  assert.deepEqual(out, [10, 20, 30, 40, 50, 60, 70, 80, 90]);
+  assert.deepEqual(await lib.mapLimit([], 2, async (x) => x), []);
+});
+
+test("mapLimit rejects when one item fails", async () => {
+  await assert.rejects(() => lib.mapLimit([1, 2, 3], 2, async (n) => { if (n === 2) throw new Error("boom"); return n; }), /boom/);
+});
+
+test("isThrottle recognises AWS throttling and nothing else", () => {
+  assert.equal(lib.isThrottle(Object.assign(new Error("x"), { name: "Throttling" })), true);
+  assert.equal(lib.isThrottle(Object.assign(new Error("x"), { name: "ThrottlingException" })), true);
+  assert.equal(lib.isThrottle({ name: "Error", $retryable: { throttling: true } }), true);
+  assert.equal(lib.isThrottle(Object.assign(new Error("x"), { name: "AccessDenied" })), false);
+  assert.equal(lib.isThrottle(null), false);
+});
+
 test("maskAccount removes every occurrence of the account id", () => {
   const body = JSON.stringify({ a: "arn:aws:iam::123456789012:user/x", b: ["arn:aws:lambda:us-east-1:123456789012:function:f"] });
   const masked = lib.maskAccount(body, "123456789012");

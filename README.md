@@ -38,7 +38,7 @@ Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Arch
 | `warfix-dev-site` | Private S3 bucket behind CloudFront (origin access control) serving `site/` |
 | `warfix-dev-live` | Live check API: one Lambda, three routes (`/health`, `/check`, `/explain`), least-privilege role, throttled, arm64, two alarms |
 
-Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, GitHub Actions OIDC, and X-Ray. The four alarms, the SNS topic and a 5 USD monthly AWS Budget are deployed, but they are not fully working yet: the email subscription must be confirmed from the confirmation email, and the budget cannot see spend until the `Project` cost allocation tag is activated in billing. Pass your address with `-c alertEmail=...` or the `WARFIX_ALERT_EMAIL` environment variable (it is never stored in the repository, and deploying `warfix-dev` without it removes the subscription and the budget). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, GitHub Actions OIDC, and X-Ray. The four alarms, the SNS topic and a 5 USD monthly AWS Budget are deployed, and the email subscription is confirmed. One thing is still missing: the budget cannot see spend until the `Project` cost allocation tag is activated in billing. Pass your address with `-c alertEmail=...` or the `WARFIX_ALERT_EMAIL` environment variable (it is never stored in the repository, and deploying `warfix-dev` without it removes the subscription and the budget). See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Prerequisites
 
@@ -69,9 +69,9 @@ The scorecard assumes the deploy role and tries to create IAM user `warfix-attac
 
 ## Tests
 
-`npm test` runs 64 tests:
+`npm test` runs 67 tests:
 - **Data integrity:** 52 unique best practices, status counts match the report, finding severity counts match, scorecard files support the 2/3 and 3/3 claims, planned services are never listed as deployed.
-- **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation, account-id masking.
+- **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation, account-id masking, the concurrency limiter and AWS throttle detection.
 - **Notes handler:** 10 tests for error handling, throttling (503), the 4096-character inline limit and the idempotent POST.
 - **UI logic:** finding and best-practice filters, remediation progress.
 - **IAM policy assertions (CDK):** in `after` mode there are no managed policies, a permissions boundary is set, no IAM write action is allowed, PassRole is limited to Lambda; the live stack has no wildcard actions and one scoped Bedrock model.

@@ -29,6 +29,26 @@ function buildActions(account, fnArn) {
   ];
 }
 
+/** Run fn over items with at most `limit` in flight, keeping result order. Rejects on the first error. */
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+  return results;
+}
+
+/** True for AWS throttling errors (by name or code), which should become 503 with Retry-After instead of 500. */
+function isThrottle(err) {
+  const n = String((err && (err.name || err.Code || err.code)) || "");
+  return /^(Throttling|ThrottlingException|TooManyRequests|RequestLimitExceeded|ProvisionedThroughputExceeded)/.test(n) || Boolean(err && err.$retryable && err.$retryable.throttling === true);
+}
+
 /** Replace every occurrence of the account id in serialized output, so API responses never expose it. */
 function maskAccount(text, account) {
   if (!account) return text;
@@ -108,4 +128,4 @@ function buildExplainPrompt(finding) {
   };
 }
 
-module.exports = { ROLE_NAME, buildActions, maskAccount, normalizeDecision, summarize, containsCommand, extractJson, validateExplain, buildExplainPrompt, EXPLAIN_KEYS };
+module.exports = { ROLE_NAME, buildActions, maskAccount, mapLimit, isThrottle, normalizeDecision, summarize, containsCommand, extractJson, validateExplain, buildExplainPrompt, EXPLAIN_KEYS };
