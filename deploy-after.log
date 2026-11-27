@@ -1,0 +1,48 @@
+npm notice run warfix@1.0.0 npx
+npm notice run cdk deploy -c mode=after --require-approval never
+npm notice run warfix@1.0.0 npx
+npm notice run ts-node --prefer-ts-exts bin/app.ts
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+✨  Synthesis time: 30.18s
+
+warfix-dev: creating CloudFormation changeset...
+warfix-dev: deploying... [1/1]
+warfix-dev | 0/6 | 9:35:38 am | UPDATE_IN_PROGRESS      | AWS::CloudFormation::Stack  | warfix-dev User Initiated
+warfix-dev | 0/6 | 9:35:41 am | CREATE_IN_PROGRESS      | AWS::IAM::ManagedPolicy     | DeployBoundary (DeployBoundary8F5FF9AE) 
+warfix-dev | 0/6 | 9:35:41 am | UPDATE_IN_PROGRESS      | AWS::CDK::Metadata          | CDKMetadata/Default (CDKMetadata) 
+warfix-dev | 0/6 | 9:35:42 am | CREATE_IN_PROGRESS      | AWS::IAM::ManagedPolicy     | DeployBoundary (DeployBoundary8F5FF9AE) Resource creation Initiated
+warfix-dev | 1/6 | 9:35:42 am | UPDATE_COMPLETE         | AWS::CDK::Metadata          | CDKMetadata/Default (CDKMetadata) 
+warfix-dev | 2/6 | 9:35:57 am | CREATE_COMPLETE         | AWS::IAM::ManagedPolicy     | DeployBoundary (DeployBoundary8F5FF9AE) 
+warfix-dev | 2/6 | 9:35:58 am | UPDATE_IN_PROGRESS      | AWS::IAM::Role              | DeployRole (DeployRole885297C3) 
+warfix-dev | 3/6 | 9:36:15 am | UPDATE_COMPLETE         | AWS::IAM::Role              | DeployRole (DeployRole885297C3) 
+warfix-dev | 3/6 | 9:36:16 am | CREATE_IN_PROGRESS      | AWS::IAM::Policy            | DeployRole/DefaultPolicy (DeployRoleDefaultPolicyDC930F96) 
+warfix-dev | 3/6 | 9:36:17 am | CREATE_IN_PROGRESS      | AWS::IAM::Policy            | DeployRole/DefaultPolicy (DeployRoleDefaultPolicyDC930F96) Resource creation Initiated
+warfix-dev | 4/6 | 9:36:33 am | CREATE_COMPLETE         | AWS::IAM::Policy            | DeployRole/DefaultPolicy (DeployRoleDefaultPolicyDC930F96) 
+warfix-dev | 5/6 | 9:36:34 am | UPDATE_COMPLETE_CLEANUP | AWS::CloudFormation::Stack  | warfix-dev 
+warfix-dev | 5/6 | 9:36:35 am | UPDATE_COMPLETE         | AWS::CloudFormation::Stack  | warfix-dev 
+
+✅  warfix-dev
+
+✨  Deployment time: 68.64s
+
+Outputs:
+warfix-dev.ApiUrl = https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/
+warfix-dev.DeployRoleArn = arn:aws:iam::466742534146:role/warfix-dev-deploy-role
+warfix-dev.FunctionName = warfix-dev-notes-fn
+warfix-dev.Mode = after
+warfix-dev.NotesApiEndpoint602C11C3 = https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/
+Stack ARN:
+arn:aws:cloudformation:us-east-1:466742534146:stack/warfix-dev/7dbfca50-ea15-11f1-a463-12fffd189a3f
+
+✨  Total time: 121.96s
+
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,5 @@
+site: HTTP 200, contains warfix: True
+HSTS header present: True
+image: HTTP 200
+direct S3 status: 403 (blocked)
+main stack mode: after

@@ -1,0 +1,97 @@
+npm notice run warfix@1.0.0 npx
+npm notice run cdk diff warfix-dev-site
+npm notice run warfix@1.0.0 npx
+npm notice run ts-node --prefer-ts-exts bin/app.ts
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+lib\site-stack.ts:23:26
+WARNING Ignoring 'minimumProtocolVersion': it has no effect without a custom 'certificate'. The distribution uses the CloudFront default certificate, whose security policy is fixed at TLSv1. (Construct Annotations)
+   warfix-dev-site/SiteDistribution
+   Acknowledge with 'Annotation::@aws-cdk/aws-cloudfront:minimumProtocolVersionWithoutCertificate'
+start: Building warfix-dev-site Template
+success: Built warfix-dev-site Template
+start: Publishing warfix-dev-site Template (466742534146-us-east-1-73c7a3c1)
+success: Published warfix-dev-site Template (466742534146-us-east-1-73c7a3c1)
+Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
+
+Stack warfix-dev-site (aws://466742534146/us-east-1)
+IAM Statement Changes
+┌───┬────────────────────────────────────────────────────────────────────────────────┬────────┬───────────────────────────────┬────────────────────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│   │ Resource                                                                       │ Effect │ Action                        │ Principal                                                                      │ Condition                                                                                                 │
+├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole.Arn} │ Allow  │ sts:AssumeRole                │ Service:lambda.amazonaws.com                                                   │                                                                                                           │
+├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${Custom::S3AutoDeleteObjectsCustomResourceProvider/Role.Arn}                  │ Allow  │ sts:AssumeRole                │ Service:lambda.amazonaws.com                                                   │                                                                                                           │
+├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${SiteBucket.Arn}                                                              │ Deny   │ s3:*                          │ AWS:*                                                                          │ "Bool": {                                                                                                 │
+│   │ ${SiteBucket.Arn}/*                                                            │        │                               │                                                                                │   "aws:SecureTransport": "false"                                                                          │
+│   │                                                                                │        │                               │                                                                                │ }                                                                                                         │
+│ + │ ${SiteBucket.Arn}                                                              │ Allow  │ s3:DeleteObject*              │ AWS:${Custom::S3AutoDeleteObjectsCustomResourceProvider/Role.Arn}              │                                                                                                           │
+│   │ ${SiteBucket.Arn}/*                                                            │        │ s3:GetBucket*                 │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:List*                      │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:PutBucketPolicy            │                                                                                │                                                                                                           │
+│ + │ ${SiteBucket.Arn}                                                              │ Allow  │ s3:Abort*                     │ AWS:${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │                                                                                                           │
+│   │ ${SiteBucket.Arn}/*                                                            │        │ s3:DeleteObject*              │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:GetBucket*                 │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:GetObject*                 │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:List*                      │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:PutObject                  │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:PutObjectLegalHold         │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:PutObjectRetention         │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:PutObjectTagging           │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:PutObjectVersionTagging    │                                                                                │                                                                                                           │
+├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${SiteBucket.Arn}/*                                                            │ Allow  │ s3:GetObject                  │ Service:cloudfront.amazonaws.com                                               │ "StringEquals": {                                                                                         │
+│   │                                                                                │        │                               │                                                                                │   "AWS:SourceArn": "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}" │
+│   │                                                                                │        │                               │                                                                                │ }                                                                                                         │
+├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ *                                                                              │ Allow  │ cloudfront:CreateInvalidation │ AWS:${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │                                                                                                           │
+│   │                                                                                │        │ cloudfront:GetInvalidation    │                                                                                │                                                                                                           │
+├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ arn:${AWS::Partition}:s3:::cdk-hnb659fds-assets-466742534146-us-east-1         │ Allow  │ s3:GetBucket*                 │ AWS:${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │                                                                                                           │
+│   │ arn:${AWS::Partition}:s3:::cdk-hnb659fds-assets-466742534146-us-east-1/*       │        │ s3:GetObject*                 │                                                                                │                                                                                                           │
+│   │                                                                                │        │ s3:List*                      │                                                                                │                                                                                                           │
+└───┴────────────────────────────────────────────────────────────────────────────────┴────────┴───────────────────────────────┴────────────────────────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+IAM Policy Changes
+┌───┬────────────────────────────────────────────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
+│   │ Resource                                                                   │ Managed Policy ARN                                                                           │
+├───┼────────────────────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │ arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole               │
+├───┼────────────────────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${Custom::S3AutoDeleteObjectsCustomResourceProvider/Role}                  │ {"Fn::Sub":"arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"} │
+└───┴────────────────────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+(NOTE: There may be security-related changes not in this list. See https://github.com/aws/aws-cdk/issues/1299)
+
+Parameters
+[+] Parameter BootstrapVersion BootstrapVersion: {"Type":"AWS::SSM::Parameter::Value<String>","Default":"/cdk-bootstrap/hnb659fds/version","Description":"Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"}
+
+Resources
+[+] AWS::S3::Bucket SiteBucket SiteBucket397A1860
+[+] AWS::S3::BucketPolicy SiteBucket/Policy SiteBucketPolicy3AC1D0F8
+[+] Custom::S3AutoDeleteObjects SiteBucket/AutoDeleteObjectsCustomResource SiteBucketAutoDeleteObjectsCustomResource9585E968
+[+] AWS::IAM::Role Custom::S3AutoDeleteObjectsCustomResourceProvider/Role CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092
+[+] AWS::Lambda::Function Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F
+[+] AWS::CloudFront::OriginAccessControl SiteDistribution/Origin1/S3OriginAccessControl SiteDistributionOrigin1S3OriginAccessControl7D960FE6
+[+] AWS::CloudFront::Distribution SiteDistribution SiteDistribution3FF9535D
+[+] AWS::Lambda::LayerVersion DeploySite/AwsCliLayer DeploySiteAwsCliLayer88B0EBE2
+[+] Custom::CDKBucketDeployment DeploySite/CustomResource DeploySiteCustomResourceE47C9748
+[+] AWS::IAM::Role Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265
+[+] AWS::IAM::Policy Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF
+[+] AWS::Lambda::Function Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536
+
+Outputs
+[+] Output SiteUrl SiteUrl: {"Value":{"Fn::Join":["",["https://",{"Fn::GetAtt":["SiteDistribution3FF9535D","DomainName"]}]]}}
+[+] Output SiteBucketName SiteBucketName: {"Value":{"Ref":"SiteBucket397A1860"}}
+
+
+
+✨  Number of stacks with differences: 1
+
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

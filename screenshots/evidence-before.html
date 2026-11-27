@@ -1,0 +1,12 @@
+﻿<html><body style='background:#0d1117;color:#c9d1d9;font-family:Consolas,monospace;padding:24px;width:900px'>
+<h2 style='color:#58a6ff'>warfix BEFORE: mode=before, 2026-11-27T09:21:41</h2>
+<h3>Attached policies on warfix-dev-deploy-role (live, IAM)</h3><ul><li>AmazonAPIGatewayAdministrator</li>
+<li class='fail'>IAMFullAccess</li>
+<li>AmazonDynamoDBFullAccess</li>
+<li>AWSLambda_FullAccess</li></ul>
+<h3>Scorecard</h3><div class='fail'>[FAIL] Escalation blocked (create admin user)</div><div class='d'>role created IAM user &#39;warfix-attacker-admin&#39; and attached AdministratorAccess</div>
+<div class='pass'>[PASS] Legit deploy works (update Lambda code)</div><div class='d'>2026-11-27T03:51:36.000+0000</div>
+<div class='pass'>[PASS] API healthy (GET /)</div><div class='d'>HTTP 200</div>
+<h2 style='color:#f85149'>Score: 2/3</h2>
+<style>.pass{color:#3fb950}.fail{color:#f85149;font-weight:bold}.d{margin:0 0 10px 28px;color:#8b949e}li.fail{color:#f85149}</style>
+</body></html>

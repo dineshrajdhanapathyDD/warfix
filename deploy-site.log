@@ -1,0 +1,93 @@
+npm notice run warfix@1.0.0 npx
+npm notice run cdk deploy warfix-dev-site --require-approval never
+npm notice run warfix@1.0.0 npx
+npm notice run ts-node --prefer-ts-exts bin/app.ts
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+lib\site-stack.ts:23:26
+WARNING Ignoring 'minimumProtocolVersion': it has no effect without a custom 'certificate'. The distribution uses the CloudFront default certificate, whose security policy is fixed at TLSv1. (Construct Annotations)
+   warfix-dev-site/SiteDistribution
+   Acknowledge with 'Annotation::@aws-cdk/aws-cloudfront:minimumProtocolVersionWithoutCertificate'
+
+✨  Synthesis time: 22.18s
+
+warfix-dev-site: start: Building DeploySite/AwsCliLayer/Code
+warfix-dev-site: success: Built DeploySite/AwsCliLayer/Code
+warfix-dev-site: start: Building Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code
+warfix-dev-site: success: Built Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code
+warfix-dev-site: start: Building DeploySite/Asset1
+warfix-dev-site: success: Built DeploySite/Asset1
+warfix-dev-site: start: Publishing DeploySite/AwsCliLayer/Code (466742534146-us-east-1-fdfea851)
+warfix-dev-site: start: Publishing DeploySite/Asset1 (466742534146-us-east-1-82192fe5)
+warfix-dev-site: start: Publishing Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code (466742534146-us-east-1-2d342c6d)
+warfix-dev-site: success: Published Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code (466742534146-us-east-1-2d342c6d)
+warfix-dev-site: success: Published DeploySite/Asset1 (466742534146-us-east-1-82192fe5)
+warfix-dev-site: success: Published DeploySite/AwsCliLayer/Code (466742534146-us-east-1-fdfea851)
+warfix-dev-site: creating CloudFormation changeset...
+warfix-dev-site: deploying... [1/1]
+warfix-dev-site |  0/14 | 10:28:46 am | REVIEW_IN_PROGRESS      | AWS::CloudFormation::Stack           | warfix-dev-site User Initiated
+warfix-dev-site |  0/14 | 10:29:04 am | CREATE_IN_PROGRESS      | AWS::CloudFormation::Stack           | warfix-dev-site User Initiated
+warfix-dev-site |  0/14 | 10:29:06 am | CREATE_IN_PROGRESS      | AWS::CloudFront::OriginAccessControl | SiteDistribution/Origin1/S3OriginAccessControl (SiteDistributionOrigin1S3OriginAccessControl7D960FE6) 
+warfix-dev-site |  0/14 | 10:29:06 am | CREATE_IN_PROGRESS      | AWS::S3::Bucket                      | SiteBucket (SiteBucket397A1860) 
+warfix-dev-site |  0/14 | 10:29:06 am | CREATE_IN_PROGRESS      | AWS::CDK::Metadata                   | CDKMetadata/Default (CDKMetadata) 
+warfix-dev-site |  0/14 | 10:29:06 am | CREATE_IN_PROGRESS      | AWS::Lambda::LayerVersion            | DeploySite/AwsCliLayer (DeploySiteAwsCliLayer88B0EBE2) 
+warfix-dev-site |  0/14 | 10:29:06 am | CREATE_IN_PROGRESS      | AWS::IAM::Role                       | Custom::S3AutoDeleteObjectsCustomResourceProvider/Role (CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092) 
+warfix-dev-site |  0/14 | 10:29:06 am | CREATE_IN_PROGRESS      | AWS::IAM::Role                       | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265) 
+warfix-dev-site |  0/14 | 10:29:07 am | CREATE_IN_PROGRESS      | AWS::CloudFront::OriginAccessControl | SiteDistribution/Origin1/S3OriginAccessControl (SiteDistributionOrigin1S3OriginAccessControl7D960FE6) Resource creation Initiated
+warfix-dev-site |  0/14 | 10:29:07 am | CREATE_IN_PROGRESS      | AWS::CDK::Metadata                   | CDKMetadata/Default (CDKMetadata) Resource creation Initiated
+warfix-dev-site |  1/14 | 10:29:07 am | CREATE_COMPLETE         | AWS::CDK::Metadata                   | CDKMetadata/Default (CDKMetadata) 
+warfix-dev-site |  1/14 | 10:29:07 am | CREATE_IN_PROGRESS      | AWS::IAM::Role                       | Custom::S3AutoDeleteObjectsCustomResourceProvider/Role (CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092) Resource creation Initiated
+warfix-dev-site |  1/14 | 10:29:07 am | CREATE_IN_PROGRESS      | AWS::IAM::Role                       | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265) Resource creation Initiated
+warfix-dev-site |  1/14 | 10:29:07 am | CREATE_IN_PROGRESS      | AWS::S3::Bucket                      | SiteBucket (SiteBucket397A1860) Resource creation Initiated
+warfix-dev-site |  2/14 | 10:29:08 am | CREATE_COMPLETE         | AWS::CloudFront::OriginAccessControl | SiteDistribution/Origin1/S3OriginAccessControl (SiteDistributionOrigin1S3OriginAccessControl7D960FE6) 
+warfix-dev-site |  2/14 | 10:29:17 am | CREATE_IN_PROGRESS      | AWS::Lambda::LayerVersion            | DeploySite/AwsCliLayer (DeploySiteAwsCliLayer88B0EBE2) Resource creation Initiated
+warfix-dev-site |  3/14 | 10:29:17 am | CREATE_COMPLETE         | AWS::Lambda::LayerVersion            | DeploySite/AwsCliLayer (DeploySiteAwsCliLayer88B0EBE2) 
+warfix-dev-site |  4/14 | 10:29:21 am | CREATE_COMPLETE         | AWS::S3::Bucket                      | SiteBucket (SiteBucket397A1860) 
+warfix-dev-site |  4/14 | 10:29:22 am | CREATE_IN_PROGRESS      | AWS::CloudFront::Distribution        | SiteDistribution (SiteDistribution3FF9535D) 
+warfix-dev-site |  4/14 | 10:29:23 am | CREATE_IN_PROGRESS      | AWS::CloudFront::Distribution        | SiteDistribution (SiteDistribution3FF9535D) Resource creation Initiated
+warfix-dev-site |  5/14 | 10:29:24 am | CREATE_COMPLETE         | AWS::IAM::Role                       | Custom::S3AutoDeleteObjectsCustomResourceProvider/Role (CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092) 
+warfix-dev-site |  6/14 | 10:29:24 am | CREATE_COMPLETE         | AWS::IAM::Role                       | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole89A01265) 
+warfix-dev-site |  6/14 | 10:29:24 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function                | Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler (CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F) 
+warfix-dev-site |  6/14 | 10:29:24 am | CREATE_IN_PROGRESS      | AWS::CloudFront::Distribution        | SiteDistribution (SiteDistribution3FF9535D) Eventual consistency check initiated
+warfix-dev-site |  6/14 | 10:29:25 am | CREATE_IN_PROGRESS      | AWS::IAM::Policy                     | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF) 
+warfix-dev-site |  6/14 | 10:29:26 am | CREATE_IN_PROGRESS      | AWS::IAM::Policy                     | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF) Resource creation Initiated
+warfix-dev-site |  6/14 | 10:29:26 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function                | Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler (CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F) Resource creation Initiated
+warfix-dev-site |  6/14 | 10:29:27 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function                | Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler (CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F) Eventual consistency check initiated
+warfix-dev-site |  7/14 | 10:29:32 am | CREATE_COMPLETE         | AWS::Lambda::Function                | Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler (CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F) 
+warfix-dev-site |  8/14 | 10:29:41 am | CREATE_COMPLETE         | AWS::IAM::Policy                     | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole/DefaultPolicy (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF) 
+warfix-dev-site |  8/14 | 10:29:42 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function                | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536) 
+warfix-dev-site |  8/14 | 10:29:44 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function                | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536) Resource creation Initiated
+warfix-dev-site |  8/14 | 10:29:44 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function                | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536) Eventual consistency check initiated
+warfix-dev-site |  9/14 | 10:29:50 am | CREATE_COMPLETE         | AWS::Lambda::Function                | Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C (CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536) 
+warfix-dev-site | 10/14 | 10:32:26 am | CREATE_COMPLETE         | AWS::CloudFront::Distribution        | SiteDistribution (SiteDistribution3FF9535D) 
+warfix-dev-site | 10/14 | 10:32:26 am | CREATE_IN_PROGRESS      | AWS::S3::BucketPolicy                | SiteBucket/Policy (SiteBucketPolicy3AC1D0F8) 
+warfix-dev-site | 10/14 | 10:32:26 am | CREATE_IN_PROGRESS      | Custom::CDKBucketDeployment          | DeploySite/CustomResource/Default (DeploySiteCustomResourceE47C9748) 
+warfix-dev-site | 10/14 | 10:32:27 am | CREATE_IN_PROGRESS      | AWS::S3::BucketPolicy                | SiteBucket/Policy (SiteBucketPolicy3AC1D0F8) Resource creation Initiated
+warfix-dev-site | 11/14 | 10:32:28 am | CREATE_COMPLETE         | AWS::S3::BucketPolicy                | SiteBucket/Policy (SiteBucketPolicy3AC1D0F8) 
+warfix-dev-site | 11/14 | 10:32:28 am | CREATE_IN_PROGRESS      | Custom::S3AutoDeleteObjects          | SiteBucket/AutoDeleteObjectsCustomResource/Default (SiteBucketAutoDeleteObjectsCustomResource9585E968) 
+warfix-dev-site | 11/14 | 10:32:30 am | CREATE_IN_PROGRESS      | Custom::S3AutoDeleteObjects          | SiteBucket/AutoDeleteObjectsCustomResource/Default (SiteBucketAutoDeleteObjectsCustomResource9585E968) Resource creation Initiated
+warfix-dev-site | 12/14 | 10:32:30 am | CREATE_COMPLETE         | Custom::S3AutoDeleteObjects          | SiteBucket/AutoDeleteObjectsCustomResource/Default (SiteBucketAutoDeleteObjectsCustomResource9585E968) 
+warfix-dev-site | 12/14 | 10:32:57 am | CREATE_IN_PROGRESS      | Custom::CDKBucketDeployment          | DeploySite/CustomResource/Default (DeploySiteCustomResourceE47C9748) Resource creation Initiated
+warfix-dev-site | 13/14 | 10:32:57 am | CREATE_COMPLETE         | Custom::CDKBucketDeployment          | DeploySite/CustomResource/Default (DeploySiteCustomResourceE47C9748) 
+warfix-dev-site | 14/14 | 10:32:58 am | CREATE_COMPLETE         | AWS::CloudFormation::Stack           | warfix-dev-site 
+
+✅  warfix-dev-site
+
+✨  Deployment time: 246.14s
+
+Outputs:
+warfix-dev-site.SiteBucketName = warfix-dev-site-466742534146
+warfix-dev-site.SiteUrl = https://d1jmefot0rr56l.cloudfront.net
+Stack ARN:
+arn:aws:cloudformation:us-east-1:466742534146:stack/warfix-dev-site/3a10c7a0-ea1f-11f1-a9db-12ffe00cf781
+
+✨  Total time: 326.89s
+
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

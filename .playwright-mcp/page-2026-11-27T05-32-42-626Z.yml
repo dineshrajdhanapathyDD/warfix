@@ -1,0 +1,101 @@
+- main [ref=e2]:
+  - heading "warfix" [level=1] [ref=e3]
+  - paragraph [ref=e4]: An agent reviewed my AWS build with the Well-Architected Review skill from Agent Toolkit. It found a way to take over the account. A test proved it. One change closed it.
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]: Before
+      - generic [ref=e8]: 2 / 3
+      - generic [ref=e9]:
+        - text: Deploy role created an admin IAM user and attached
+        - code [ref=e10]: AdministratorAccess
+        - text: .
+    - generic [ref=e11]:
+      - generic [ref=e12]: After
+      - generic [ref=e13]: 3 / 3
+      - generic [ref=e14]:
+        - text: Same test, unchanged.
+        - code [ref=e15]: CreateUser
+        - text: now returns
+        - code [ref=e16]: AccessDenied
+        - text: . Deploys still work.
+  - heading "The finding" [level=2] [ref=e17]
+  - generic [ref=e18]:
+    - paragraph [ref=e19]:
+      - text: The Security pillar review (52 best practices, framework fetched live from the AWS docs) gave one High finding,
+      - strong [ref=e20]: H1
+      - text: ", mapped to SEC03-BP01, SEC03-BP02, SEC08-BP04 and SEC11-BP07."
+    - paragraph [ref=e21]: "The deploy role had four broad managed policies:"
+    - generic [ref=e22]: IAMFullAccess AWSLambda_FullAccess AmazonDynamoDBFullAccess AmazonAPIGatewayAdministrator
+    - paragraph [ref=e23]: Anything that runs as this role, such as a build step, a dependency or a commit, can create an admin principal.
+  - 'heading "Before: the attack works" [level=2] [ref=e24]'
+  - figure "Live IAM listing of the deploy role and the scorecard result before the fix." [ref=e25]:
+    - 'img "Scorecard before the fix: escalation succeeded, score 2 of 3" [ref=e26]'
+  - heading "The change" [level=2] [ref=e28]
+  - generic [ref=e29]:
+    - table [ref=e30]:
+      - rowgroup [ref=e31]:
+        - row [ref=e32]:
+          - columnheader "Removed" [ref=e33]
+          - columnheader "Added" [ref=e34]
+        - row [ref=e35]:
+          - cell "The four managed FullAccess policies" [ref=e36]
+          - cell [ref=e37]:
+            - text: An inline policy limited to one Lambda function, one table and one API, with
+            - code [ref=e38]: iam:PassRole
+            - text: only for the function role and only to Lambda
+        - row [ref=e39]:
+          - cell [ref=e40]
+          - cell "A permissions boundary that denies IAM write actions, so a broad policy added later still cannot create identities" [ref=e41]
+    - paragraph [ref=e42]: The function, table and API were not modified.
+  - 'heading "After: the attack is blocked" [level=2] [ref=e43]'
+  - figure "The same script ran both times. The role now has no managed policies, one scoped inline policy and a permissions boundary." [ref=e44]:
+    - 'img "Scorecard after the fix: escalation denied, score 3 of 3" [ref=e45]'
+  - heading "The app itself" [level=2] [ref=e47]
+  - generic [ref=e48]:
+    - figure "API before the fix." [ref=e49]:
+      - img "API response before the fix" [ref=e50]
+    - 'figure "API after the fix: nothing broke." [ref=e52]':
+      - img "API response after the fix" [ref=e53]
+  - paragraph [ref=e55]:
+    - text: "Live API (demo data, may be reset):"
+    - link "GET /dev/" [ref=e56] [cursor=pointer]:
+      - /url: https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/
+  - heading "Result" [level=2] [ref=e57]
+  - table [ref=e59]:
+    - rowgroup [ref=e60]:
+      - row [ref=e61]:
+        - columnheader "Measure" [ref=e62]
+        - columnheader "Before" [ref=e63]
+        - columnheader "After" [ref=e64]
+      - row [ref=e65]:
+        - cell "Escalation attempt" [ref=e66]
+        - cell "Succeeded" [ref=e67]
+        - cell "AccessDenied" [ref=e68]
+      - row [ref=e69]:
+        - cell "Legit deploy (update Lambda code)" [ref=e70]
+        - cell "PASS" [ref=e71]
+        - cell "PASS" [ref=e72]
+      - row [ref=e73]:
+        - cell "API healthy" [ref=e74]
+        - cell "PASS" [ref=e75]
+        - cell "PASS" [ref=e76]
+      - row [ref=e77]:
+        - cell "High findings" [ref=e78]
+        - cell "1" [ref=e79]
+        - cell "0" [ref=e80]
+      - row [ref=e81]:
+        - cell "Security best practices Implemented" [ref=e82]
+        - cell "5" [ref=e83]
+        - cell "9" [ref=e84]
+  - heading "Honest limits" [level=2] [ref=e85]
+  - list [ref=e86]:
+    - listitem [ref=e87]: The "after" review is a targeted re-assessment of the changed best practices, not a second full 52-row run.
+    - listitem [ref=e88]: "Medium findings remain: the API is unauthenticated with no WAF, there are no access logs or alarms, and there are no automated scans. These are accepted for an MVP."
+    - listitem [ref=e89]: 16 of 52 best practices are "Cannot Determine" because they live at account level.
+  - paragraph [ref=e90]:
+    - strong [ref=e91]: "More:"
+    - link "Repository" [ref=e92] [cursor=pointer]:
+      - /url: https://github.com/
+    - link "Video" [ref=e93] [cursor=pointer]:
+      - /url: https://www.youtube.com/
+  - generic [ref=e94]: Built for the Let the Agent Review You hackathon. Static page served from S3 through CloudFront.

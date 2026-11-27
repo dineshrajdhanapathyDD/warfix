@@ -1,0 +1,94 @@
+npm notice run warfix@1.0.0 npx
+npm notice run cdk deploy -c mode=before --require-approval never
+npm notice run warfix@1.0.0 npx
+npm notice run ts-node --prefer-ts-exts bin/app.ts
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+✨  Synthesis time: 22.09s
+
+warfix-dev: start: Building warfix-dev Template
+warfix-dev: success: Built warfix-dev Template
+warfix-dev: start: Publishing warfix-dev Template (466742534146-us-east-1-e6b7370d)
+warfix-dev: success: Published warfix-dev Template (466742534146-us-east-1-e6b7370d)
+warfix-dev: creating CloudFormation changeset...
+warfix-dev: deploying... [1/1]
+warfix-dev |  0/18 | 9:19:05 am | REVIEW_IN_PROGRESS      | AWS::CloudFormation::Stack  | warfix-dev User Initiated
+warfix-dev |  0/18 | 9:19:17 am | CREATE_IN_PROGRESS      | AWS::CloudFormation::Stack  | warfix-dev User Initiated
+warfix-dev |  0/18 | 9:19:19 am | CREATE_IN_PROGRESS      | AWS::CDK::Metadata          | CDKMetadata/Default (CDKMetadata) 
+warfix-dev |  0/18 | 9:19:19 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::RestApi    | NotesApi (NotesApi2FFCBC92) 
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::IAM::Role              | NotesFn/ServiceRole (NotesFnServiceRole962C639B) 
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::IAM::Role              | DeployRole (DeployRole885297C3) 
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::DynamoDB::Table        | NotesTable (NotesTableD0D0D2F1) 
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::Logs::LogGroup         | NotesFnLogs (NotesFnLogsD385E2CA) 
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::IAM::Role              | DeployRole (DeployRole885297C3) Resource creation Initiated
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::IAM::Role              | NotesFn/ServiceRole (NotesFnServiceRole962C639B) Resource creation Initiated
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::Logs::LogGroup         | NotesFnLogs (NotesFnLogsD385E2CA) Resource creation Initiated
+warfix-dev |  0/18 | 9:19:20 am | CREATE_IN_PROGRESS      | AWS::CDK::Metadata          | CDKMetadata/Default (CDKMetadata) Resource creation Initiated
+warfix-dev |  1/18 | 9:19:20 am | CREATE_COMPLETE         | AWS::CDK::Metadata          | CDKMetadata/Default (CDKMetadata) 
+warfix-dev |  1/18 | 9:19:21 am | CREATE_IN_PROGRESS      | AWS::DynamoDB::Table        | NotesTable (NotesTableD0D0D2F1) Resource creation Initiated
+warfix-dev |  1/18 | 9:19:21 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::RestApi    | NotesApi (NotesApi2FFCBC92) Resource creation Initiated
+warfix-dev |  2/18 | 9:19:21 am | CREATE_COMPLETE         | AWS::ApiGateway::RestApi    | NotesApi (NotesApi2FFCBC92) 
+warfix-dev |  2/18 | 9:19:22 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Resource   | NotesApi/Default/{proxy+} (NotesApiproxy43D8B301) 
+warfix-dev |  2/18 | 9:19:23 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Resource   | NotesApi/Default/{proxy+} (NotesApiproxy43D8B301) Resource creation Initiated
+warfix-dev |  3/18 | 9:19:24 am | CREATE_COMPLETE         | AWS::ApiGateway::Resource   | NotesApi/Default/{proxy+} (NotesApiproxy43D8B301) 
+warfix-dev |  3/18 | 9:19:29 am | CREATE_IN_PROGRESS      | AWS::Logs::LogGroup         | NotesFnLogs (NotesFnLogsD385E2CA) Eventual consistency check initiated
+warfix-dev |  4/18 | 9:19:29 am | CREATE_COMPLETE         | AWS::Logs::LogGroup         | NotesFnLogs (NotesFnLogsD385E2CA) 
+warfix-dev |  5/18 | 9:19:33 am | CREATE_COMPLETE         | AWS::DynamoDB::Table        | NotesTable (NotesTableD0D0D2F1) 
+warfix-dev |  6/18 | 9:19:37 am | CREATE_COMPLETE         | AWS::IAM::Role              | NotesFn/ServiceRole (NotesFnServiceRole962C639B) 
+warfix-dev |  6/18 | 9:19:38 am | CREATE_IN_PROGRESS      | AWS::IAM::Policy            | NotesFn/ServiceRole/DefaultPolicy (NotesFnServiceRoleDefaultPolicyC9A26428) 
+warfix-dev |  6/18 | 9:19:38 am | CREATE_IN_PROGRESS      | AWS::IAM::Policy            | NotesFn/ServiceRole/DefaultPolicy (NotesFnServiceRoleDefaultPolicyC9A26428) Resource creation Initiated
+warfix-dev |  7/18 | 9:19:38 am | CREATE_COMPLETE         | AWS::IAM::Role              | DeployRole (DeployRole885297C3) 
+warfix-dev |  8/18 | 9:19:54 am | CREATE_COMPLETE         | AWS::IAM::Policy            | NotesFn/ServiceRole/DefaultPolicy (NotesFnServiceRoleDefaultPolicyC9A26428) 
+warfix-dev |  8/18 | 9:19:55 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function       | NotesFn (NotesFn5E7C41CD) 
+warfix-dev |  8/18 | 9:19:56 am | CREATE_IN_PROGRESS      | AWS::Lambda::Function       | NotesFn (NotesFn5E7C41CD) Resource creation Initiated
+warfix-dev |  9/18 | 9:20:04 am | CREATE_COMPLETE         | AWS::Lambda::Function       | NotesFn (NotesFn5E7C41CD) 
+warfix-dev |  9/18 | 9:20:04 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Method     | NotesApi/Default/{proxy+}/ANY (NotesApiproxyANY6B04A3BF) 
+warfix-dev |  9/18 | 9:20:04 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/ANY/ApiPermission.Test.warfixdevNotesApiE5A25F8C.ANY.. (NotesApiANYApiPermissionTestwarfixdevNotesApiE5A25F8CANYE457986A) 
+warfix-dev |  9/18 | 9:20:04 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/{proxy+}/ANY/ApiPermission.Test.warfixdevNotesApiE5A25F8C.ANY..{proxy+} (NotesApiproxyANYApiPermissionTestwarfixdevNotesApiE5A25F8CANYproxy908A2E10) 
+warfix-dev |  9/18 | 9:20:04 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Method     | NotesApi/Default/ANY (NotesApiANYD94FF4A2) 
+warfix-dev |  9/18 | 9:20:05 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/ANY/ApiPermission.Test.warfixdevNotesApiE5A25F8C.ANY.. (NotesApiANYApiPermissionTestwarfixdevNotesApiE5A25F8CANYE457986A) Resource creation Initiated
+warfix-dev |  9/18 | 9:20:05 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Method     | NotesApi/Default/{proxy+}/ANY (NotesApiproxyANY6B04A3BF) Resource creation Initiated
+warfix-dev |  9/18 | 9:20:05 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/{proxy+}/ANY/ApiPermission.Test.warfixdevNotesApiE5A25F8C.ANY..{proxy+} (NotesApiproxyANYApiPermissionTestwarfixdevNotesApiE5A25F8CANYproxy908A2E10) Resource creation Initiated
+warfix-dev |  9/18 | 9:20:05 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Method     | NotesApi/Default/ANY (NotesApiANYD94FF4A2) Resource creation Initiated
+warfix-dev | 10/18 | 9:20:06 am | CREATE_COMPLETE         | AWS::Lambda::Permission     | NotesApi/Default/ANY/ApiPermission.Test.warfixdevNotesApiE5A25F8C.ANY.. (NotesApiANYApiPermissionTestwarfixdevNotesApiE5A25F8CANYE457986A) 
+warfix-dev | 11/18 | 9:20:06 am | CREATE_COMPLETE         | AWS::Lambda::Permission     | NotesApi/Default/{proxy+}/ANY/ApiPermission.Test.warfixdevNotesApiE5A25F8C.ANY..{proxy+} (NotesApiproxyANYApiPermissionTestwarfixdevNotesApiE5A25F8CANYproxy908A2E10) 
+warfix-dev | 12/18 | 9:20:07 am | CREATE_COMPLETE         | AWS::ApiGateway::Method     | NotesApi/Default/{proxy+}/ANY (NotesApiproxyANY6B04A3BF) 
+warfix-dev | 13/18 | 9:20:07 am | CREATE_COMPLETE         | AWS::ApiGateway::Method     | NotesApi/Default/ANY (NotesApiANYD94FF4A2) 
+warfix-dev | 13/18 | 9:20:07 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Deployment | NotesApi/Deployment (NotesApiDeploymentE5BDBE472cdad85a65c090ec5cc9e86638c7b780) 
+warfix-dev | 13/18 | 9:20:08 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Deployment | NotesApi/Deployment (NotesApiDeploymentE5BDBE472cdad85a65c090ec5cc9e86638c7b780) Resource creation Initiated
+warfix-dev | 14/18 | 9:20:09 am | CREATE_COMPLETE         | AWS::ApiGateway::Deployment | NotesApi/Deployment (NotesApiDeploymentE5BDBE472cdad85a65c090ec5cc9e86638c7b780) 
+warfix-dev | 14/18 | 9:20:10 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Stage      | NotesApi/DeploymentStage.dev (NotesApiDeploymentStagedev0A696343) 
+warfix-dev | 14/18 | 9:20:10 am | CREATE_IN_PROGRESS      | AWS::ApiGateway::Stage      | NotesApi/DeploymentStage.dev (NotesApiDeploymentStagedev0A696343) Resource creation Initiated
+warfix-dev | 15/18 | 9:20:13 am | CREATE_COMPLETE         | AWS::ApiGateway::Stage      | NotesApi/DeploymentStage.dev (NotesApiDeploymentStagedev0A696343) 
+warfix-dev | 15/18 | 9:20:13 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/ANY/ApiPermission.warfixdevNotesApiE5A25F8C.ANY.. (NotesApiANYApiPermissionwarfixdevNotesApiE5A25F8CANY507D04F9) 
+warfix-dev | 15/18 | 9:20:13 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/{proxy+}/ANY/ApiPermission.warfixdevNotesApiE5A25F8C.ANY..{proxy+} (NotesApiproxyANYApiPermissionwarfixdevNotesApiE5A25F8CANYproxy272E2952) 
+warfix-dev | 15/18 | 9:20:14 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/ANY/ApiPermission.warfixdevNotesApiE5A25F8C.ANY.. (NotesApiANYApiPermissionwarfixdevNotesApiE5A25F8CANY507D04F9) Resource creation Initiated
+warfix-dev | 15/18 | 9:20:14 am | CREATE_IN_PROGRESS      | AWS::Lambda::Permission     | NotesApi/Default/{proxy+}/ANY/ApiPermission.warfixdevNotesApiE5A25F8C.ANY..{proxy+} (NotesApiproxyANYApiPermissionwarfixdevNotesApiE5A25F8CANYproxy272E2952) Resource creation Initiated
+warfix-dev | 16/18 | 9:20:14 am | CREATE_COMPLETE         | AWS::Lambda::Permission     | NotesApi/Default/ANY/ApiPermission.warfixdevNotesApiE5A25F8C.ANY.. (NotesApiANYApiPermissionwarfixdevNotesApiE5A25F8CANY507D04F9) 
+warfix-dev | 17/18 | 9:20:15 am | CREATE_COMPLETE         | AWS::Lambda::Permission     | NotesApi/Default/{proxy+}/ANY/ApiPermission.warfixdevNotesApiE5A25F8C.ANY..{proxy+} (NotesApiproxyANYApiPermissionwarfixdevNotesApiE5A25F8CANYproxy272E2952) 
+warfix-dev | 18/18 | 9:20:16 am | CREATE_COMPLETE         | AWS::CloudFormation::Stack  | warfix-dev 
+
+✅  warfix-dev
+
+✨  Deployment time: 67.27s
+
+Outputs:
+warfix-dev.ApiUrl = https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/
+warfix-dev.DeployRoleArn = arn:aws:iam::466742534146:role/warfix-dev-deploy-role
+warfix-dev.FunctionName = warfix-dev-notes-fn
+warfix-dev.Mode = before
+warfix-dev.NotesApiEndpoint602C11C3 = https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/
+Stack ARN:
+arn:aws:cloudformation:us-east-1:466742534146:stack/warfix-dev/7dbfca50-ea15-11f1-a463-12fffd189a3f
+
+✨  Total time: 131.44s
+
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
