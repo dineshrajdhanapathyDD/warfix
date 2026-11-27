@@ -106,7 +106,7 @@ npx cdk deploy warfix-dev-site
 
 ## Cost and teardown
 
-Everything is serverless and pay-per-use. I estimate under about 1 USD a month at demo traffic. The four CloudWatch alarms are the main fixed cost, at roughly 0.40 USD. That is an estimate from published pricing, not a measured bill. Bedrock is called only from `/explain`, which is throttled and cached for an hour per finding.
+Everything is serverless and pay-per-use. I estimate about 0.60 USD for a quiet month and about 2.80 USD for a busy one (20,000 dashboard views, 80,000 API calls, 1,000 AI explanations), with no free tier applied. The four CloudWatch alarms are the main fixed cost, at 0.40 USD. Prices are us-east-1 list prices read from the AWS Price List API on 2026-11-27, and the monthly totals are estimates, not a bill. The full table is in [docs/SUBMISSION.md](docs/SUBMISSION.md#9-pricing). Bedrock is called only from `/explain`, which is throttled and cached for an hour per finding.
 
 ```powershell
 npx cdk destroy warfix-dev-live
