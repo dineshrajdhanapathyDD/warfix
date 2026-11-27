@@ -68,4 +68,4 @@ The Medium findings are concrete and checkable: no alarms or tracing anywhere (O
 - `docs/screenshots/`: before and after evidence
 - `docs/evidence/`: the `cdk diff` output shown before the first deploys and before the fix
 
-Teardown: `npx cdk destroy warfix-dev-live`, then `warfix-dev-site`, then `warfix-dev`. Cost is estimated at under $1 per month, since everything is serverless and idle.
+Teardown: `npx cdk destroy warfix-dev-live`, then `warfix-dev-site`, then `warfix-dev`. Cost is estimated at about $0.60 a month when quiet (verified list prices, estimated usage). See section 9 of [SUBMISSION.md](SUBMISSION.md).

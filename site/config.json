@@ -3,7 +3,7 @@
   "region": "us-east-1",
   "environment": "dev",
   "repoUrl": "https://github.com/dineshrajdhanapathyDD/warfix",
-  "videoUrl": "",
+  "videoUrl": "https://youtu.be/CuA3Sj0bI60",
   "facts": {
     "notesApiThrottle": "20 rps, burst 40 (lib/warfix-stack.ts)",
     "liveApiThrottle": "5 rps, burst 10; /check 2 rps; /explain 1 rps, burst 2 (lib/live-stack.ts)"

@@ -14,7 +14,7 @@
 | Legitimate deploy (update the Lambda code) | allowed | allowed |
 
 - **Live dashboard:** https://d1jmefot0rr56l.cloudfront.net (public, read-only, no sign-in)
-- **Demo video (about 2 minutes):** link added after upload
+- **Demo video (about 2 minutes):** https://youtu.be/CuA3Sj0bI60
 - **Write-up for the hackathon:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
 
 ## How it went

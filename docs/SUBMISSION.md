@@ -6,7 +6,7 @@
 |---|---|
 | **Code** | https://github.com/dineshrajdhanapathyDD/warfix |
 | **Live dashboard** | https://d1jmefot0rr56l.cloudfront.net |
-| **Demo video (2 minutes)** | `PASTE THE YOUTUBE OR VIMEO LINK HERE` |
+| **Demo video (2 minutes)** | https://youtu.be/CuA3Sj0bI60 |
 | **Skill used** | `aws-well-architected-review` from Agent Toolkit for AWS, run inside Kiro |
 | **Result** | Real attack test **2/3 → 3/3** · escalation paths open **8 of 8 → 0 of 8** · legitimate deploy still allowed |
 
