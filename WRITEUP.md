@@ -37,7 +37,7 @@ One CDK change, shown with `cdk diff` before deploying. It touched only the depl
 The Lambda, table and API were not modified.
 
 ## Result
-Re-assessing the affected best practices: Implemented went from 5 to 9, the High finding went to zero, and Security maturity went from 3/5 to 4/5. The delta is in `reports/wa-review-after.md`.
+A full second run of the skill on the current state (all 52 best practices, `reports/wa-review-after-full.md`): Implemented went from 5 to 8, the High finding went to zero, and Security maturity went from 3/5 to 4/5. The second run also found two new Low findings in the components added since, and it caught one error of mine: CloudFront accepts TLSv1 because the default certificate ignores the TLS 1.2 setting.
 
 ## The dashboard
 
@@ -46,13 +46,13 @@ The proof is now an interactive control center at https://d1jmefot0rr56l.cloudfr
 - **Data from the real files.** A build script turns the saved review reports and scorecard JSON into the dashboard's data, and fails if a finding references a best practice that is not in the review.
 - **Live policy check.** A read-only API uses the IAM policy simulator on the old four policies and on the deployed role: **8 of 8 escalation paths open before, 0 of 8 after**, with the legitimate deploy allowed in both. It creates nothing in the account.
 - **AI explainer.** Amazon Bedrock (Nova 2 Lite) explains one saved finding. Output is validated, labelled AI-generated, and never treated as evidence.
-- **Tests.** 31 automated tests (data integrity, Lambda logic, UI logic, IAM policy assertions in CDK) plus 8 integration checks against the deployed API.
+- **Tests.** 34 automated tests (data integrity, Lambda logic, UI logic, IAM policy assertions in CDK) plus 9 integration checks against the deployed API.
 - The official skill still performs the review. The dashboard only presents its saved output.
 
 ## Honest limits
-- The "after" review is a targeted re-assessment of the changed best practices, not a second full 52-row run.
+- The "after" review is a full second run, but the 4/5 maturity score is the agent's judgment under the skill's rubric.
 - The Medium findings remain: the API is unauthenticated and has no WAF, there are no access logs or alarms, and there are no automated scans. They are accepted for an MVP.
-- 16 best practices are "Cannot Determine" because they live at account level and are not visible in one repo.
+- 15 best practices are "Cannot Determine" because they live at account level and are not visible in one repo.
 - The Nov 16, 2026 framework update removed the "Appendix" node the skill's procedure expects. I discovered the pillars as the children of "Cloud Workloads" instead, and recorded that in the report.
 
 ## Files

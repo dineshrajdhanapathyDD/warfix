@@ -1,7 +1,7 @@
 {
   "generatedFrom": [
     "reports/wa-review-before.md",
-    "reports/wa-review-after.md"
+    "reports/wa-review-after-full.md"
   ],
   "skill": "aws-well-architected-review (Agent Toolkit for AWS)",
   "note": "The review was run by the coding agent with the official skill. This dashboard only presents its saved output.",
@@ -132,11 +132,11 @@
       "Cannot Determine": 16
     },
     "after": {
-      "Implemented": 9,
-      "Partially Implemented": 16,
+      "Implemented": 8,
+      "Partially Implemented": 18,
       "Not Implemented": 4,
       "Not Applicable": 7,
-      "Cannot Determine": 16
+      "Cannot Determine": 15
     }
   },
   "severity": {
@@ -150,12 +150,12 @@
       "Critical": 0,
       "High": 0,
       "Medium": 4,
-      "Low": 6
+      "Low": 8
     }
   },
   "maturity": {
     "before": "3/5",
-    "after": "4/5 (agent re-score of the changed best practices, not a full second run)"
+    "after": "4/5 (full second run)"
   },
   "history": [
     {
@@ -167,10 +167,17 @@
     },
     {
       "date": "2026-11-27",
-      "kind": "Targeted re-assessment of 5 best practices",
+      "kind": "Targeted re-assessment of 5 best practices (superseded by the full run)",
       "state": "after",
       "artifact": "reports/wa-review-after.md",
-      "maturity": "4/5 (re-scored by the agent, not a full run)"
+      "maturity": "4/5 (partial)"
+    },
+    {
+      "date": "2026-11-27",
+      "kind": "Full second run, all 52 best practices, on the current state",
+      "state": "after",
+      "artifact": "reports/wa-review-after-full.md",
+      "maturity": "4/5"
     }
   ]
 }

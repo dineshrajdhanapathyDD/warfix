@@ -36,8 +36,7 @@ test("delta flips exactly the BPs the fix touched", () => {
 test("built data is consistent with the reports", () => {
   const bps = json("site/data/bps.json");
   const afterCounts = countStatuses(bps.map((r) => ({ status: r.statusAfter })));
-  assert.equal(afterCounts.Implemented, 9);
-  assert.equal(afterCounts["Partially Implemented"], 16);
+  assert.deepEqual(afterCounts, { Implemented: 8, "Partially Implemented": 18, "Not Implemented": 4, "Not Applicable": 7, "Cannot Determine": 15 });
   assert.equal(bps.length, 52);
 });
 
@@ -45,8 +44,26 @@ test("every finding references real BPs and counts match the report", () => {
   const ids = new Set(parseLedger(before).map((r) => r.id));
   const { findings } = json("data-src/findings.curated.json");
   for (const f of findings) for (const bp of f.bps) assert.ok(ids.has(bp), `${f.id} references unknown ${bp}`);
-  assert.deepEqual(severityCounts(findings, "before"), { Critical: 0, High: 1, Medium: 4, Low: 6 });
-  assert.deepEqual(severityCounts(findings, "after"), { Critical: 0, High: 0, Medium: 4, Low: 6 });
+  assert.deepEqual(severityCounts(findings, "before"), { Critical: 0, High: 1, Medium: 4, Low: 6 }); // first run
+  assert.deepEqual(severityCounts(findings, "after"), { Critical: 0, High: 0, Medium: 4, Low: 8 }); // full second run
+});
+
+test("full second run report is a complete, valid ledger of the same 52 BPs", () => {
+  const afterFull = parseLedger(read("reports/wa-review-after-full.md"));
+  assert.equal(afterFull.length, 52);
+  assert.deepEqual(afterFull.map((r) => r.id).sort(), parseLedger(before).map((r) => r.id).sort());
+});
+
+test("the report's headline numbers match its own ledger", () => {
+  const md = read("reports/wa-review-after-full.md");
+  const c = countStatuses(parseLedger(md));
+  assert.match(md, /8 Implemented, 18 Partially Implemented, 4 Not Implemented, 7 Not Applicable, 15 Cannot Determine/);
+  assert.deepEqual(c, { Implemented: 8, "Partially Implemented": 18, "Not Implemented": 4, "Not Applicable": 7, "Cannot Determine": 15 });
+});
+
+test("H1 stays closed in the full second run", () => {
+  const rows = Object.fromEntries(parseLedger(read("reports/wa-review-after-full.md")).map((r) => [r.id, r.status]));
+  for (const id of ["SEC03-BP01", "SEC03-BP02", "SEC08-BP04", "SEC11-BP07"]) assert.equal(rows[id], "Implemented", id);
 });
 
 test("scorecard evidence supports the 2/3 and 3/3 claims", () => {

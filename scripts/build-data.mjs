@@ -88,6 +88,7 @@ export function severityCounts(findings, state) {
   const counts = { Critical: 0, High: 0, Medium: 0, Low: 0 };
   for (const f of findings) {
     if (state === "after" && f.status === "Verified") continue;
+    if (state === "before" && f.introducedIn === "after") continue; // not present in the first review
     counts[f.severity] += 1;
   }
   return counts;
@@ -140,18 +141,20 @@ function write(rel, obj) {
 
 export function build() {
   const beforeMd = fs.readFileSync(path.join(root, "reports/wa-review-before.md"), "utf8");
-  const afterMd = fs.readFileSync(path.join(root, "reports/wa-review-after.md"), "utf8");
+  const afterFullMd = fs.readFileSync(path.join(root, "reports/wa-review-after-full.md"), "utf8");
   const curated = readJson("data-src/findings.curated.json");
 
   const ledger = parseLedger(beforeMd);
   const questions = parseQuestions(beforeMd);
-  const delta = parseDelta(afterMd);
+  const afterLedger = parseLedger(afterFullMd); // full second run of the skill on the current state
 
   const ids = new Set(ledger.map((r) => r.id));
-  for (const [id] of Object.entries(delta)) if (!ids.has(id)) throw new Error(`Delta references unknown BP ${id}`);
+  const afterById = new Map(afterLedger.map((r) => [r.id, r]));
+  if (afterLedger.length !== ledger.length) throw new Error(`After ledger has ${afterLedger.length} rows, expected ${ledger.length}`);
+  for (const id of ids) if (!afterById.has(id)) throw new Error(`After ledger is missing ${id}`);
   for (const f of curated.findings) for (const bp of f.bps) if (!ids.has(bp)) throw new Error(`Finding ${f.id} references unknown BP ${bp}`);
 
-  const bps = ledger.map((r) => ({ ...r, statusAfter: delta[r.id] ?? r.status }));
+  const bps = ledger.map((r) => ({ ...r, statusAfter: afterById.get(r.id).status, riskAfter: afterById.get(r.id).risk, evidenceAfter: afterById.get(r.id).evidence, recommendationAfter: afterById.get(r.id).recommendation }));
   const before = countStatuses(ledger);
   const after = countStatuses(bps.map((r) => ({ status: r.statusAfter })));
 
@@ -162,7 +165,7 @@ export function build() {
   const deployed = deriveArchitecture(deployedFile.stacks, path.join(root, "cdk.out"));
 
   const review = {
-    generatedFrom: ["reports/wa-review-before.md", "reports/wa-review-after.md"],
+    generatedFrom: ["reports/wa-review-before.md", "reports/wa-review-after-full.md"],
     skill: "aws-well-architected-review (Agent Toolkit for AWS)",
     note: "The review was run by the coding agent with the official skill. This dashboard only presents its saved output.",
     pillars: PILLARS.map((p) => ({
@@ -174,7 +177,7 @@ export function build() {
     questions,
     statusCounts: { before, after },
     severity: { before: severityCounts(curated.findings, "before"), after: severityCounts(curated.findings, "after") },
-    maturity: { before: "3/5", after: "4/5 (agent re-score of the changed best practices, not a full second run)" },
+    maturity: { before: "3/5", after: "4/5 (full second run)" },
     history: curated.history,
   };
 
@@ -199,7 +202,7 @@ export function build() {
   write("lambda/live/findings.json", { findings: curated.findings.map(({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource }) => ({ id, severity, pillar, bps: b, title, description, impact, recommendation, resource })) });
 
   // Copy report artifacts so the dashboard can link to them.
-  const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "cdk-diff-after.txt", "cdk-diff-before.txt", "WRITEUP.md"];
+  const artifacts = ["reports/wa-review-before.md", "reports/wa-review-after.md", "reports/wa-review-after-full.md", "reports/scorecard-before.json", "reports/scorecard-after.json", "cdk-diff-after.txt", "cdk-diff-before.txt", "WRITEUP.md"];
   for (const a of artifacts) {
     const src = path.join(root, a);
     if (!fs.existsSync(src)) continue;

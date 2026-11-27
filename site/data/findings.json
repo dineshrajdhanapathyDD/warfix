@@ -268,6 +268,66 @@
       "impact": "A wider blast radius if one workload is compromised.",
       "recommendation": "Use a separate dev account.",
       "status": "Open"
+    },
+    {
+      "id": "L7",
+      "severity": "Low",
+      "pillar": "Security",
+      "introducedIn": "after",
+      "bps": [
+        "SEC09-BP02"
+      ],
+      "title": "CloudFront enforces TLSv1 as the minimum protocol",
+      "description": "The default cloudfront.net certificate ignores the TLS 1.2 policy set in the CDK code, so the live distribution reports TLSv1. An earlier version of the docs wrongly said TLS 1.2 or later.",
+      "evidence": [
+        {
+          "file": "lib/site-stack.ts",
+          "lines": "27",
+          "tag": "Observed in code/IaC",
+          "note": "minimumProtocolVersion is set to TLS_V1_2_2021."
+        },
+        {
+          "file": "CloudFront get-distribution-config",
+          "lines": "",
+          "tag": "Verified live",
+          "note": "ViewerCertificate.MinimumProtocolVersion is TLSv1 with CloudFrontDefaultCertificate true."
+        }
+      ],
+      "resource": "CloudFront distribution warfix-dev-site",
+      "resourceType": "CloudFront",
+      "impact": "Older TLS versions are accepted for the dashboard.",
+      "recommendation": "Use a custom domain with an ACM certificate and a TLS 1.2 security policy.",
+      "status": "Open"
+    },
+    {
+      "id": "L8",
+      "severity": "Low",
+      "pillar": "Security",
+      "introducedIn": "after",
+      "bps": [
+        "SEC11-BP02"
+      ],
+      "title": "No Bedrock Guardrail on the AI explainer",
+      "description": "The explainer relies on fixed inputs and local output validation instead of a Bedrock Guardrail. The model only sees bundled finding text, output must be a flat JSON object, command-shaped text is rejected, and the UI renders it as text.",
+      "evidence": [
+        {
+          "file": "lambda/live/index.js",
+          "lines": "141-176",
+          "tag": "Observed in code/IaC",
+          "note": "Finding id lookup, Converse call, local validation."
+        },
+        {
+          "file": "lambda/live/lib.js",
+          "lines": "",
+          "tag": "Observed in code/IaC",
+          "note": "validateExplain and containsCommand."
+        }
+      ],
+      "resource": "Lambda warfix-dev-live-fn",
+      "resourceType": "Lambda",
+      "impact": "Model output is checked only by local rules.",
+      "recommendation": "Add a Bedrock Guardrail if the explainer ever accepts free text.",
+      "status": "Open"
     }
   ],
   "remediations": [
@@ -310,7 +370,8 @@
         "cdk-diff-after.txt",
         "reports/scorecard-before.json",
         "reports/scorecard-after.json",
-        "reports/wa-review-after.md"
+        "reports/wa-review-after.md",
+        "reports/wa-review-after-full.md"
       ],
       "approval": "Human approved the cdk diff before deploy.",
       "whyItWorks": "The role no longer has any IAM write action in its policy, and the permissions boundary denies them even if a broader policy is attached later.",

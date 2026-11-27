@@ -10,6 +10,6 @@ Record the screen and your voice. No music. Do not show third-party logos or cop
 | 1:10-1:40 | `screenshots/02-before-scorecard-escalation-succeeds.png` (or run `scripts/scorecard.ps1 -Label before` live from a saved recording) | "I did not take the review's word for it. I wrote a test first. Before the fix, the role created an admin user. Score 2 out of 3." |
 | 1:40-2:10 | `cdk-diff-after.txt`: four policies removed, scoped policy and permissions boundary added | "One change. Remove the four FullAccess policies, scope the role to this one function, table and API, and add a permissions boundary that denies IAM writes. The function, table and API are untouched." |
 | 2:10-2:35 | `screenshots/03-after-scorecard-escalation-denied.png` | "Same script, unchanged. Creating the admin user now fails with AccessDenied. Deploying new code still works. The API is healthy. Score 3 out of 3." |
-| 2:35-2:50 | `reports/wa-review-after.md` totals | "High findings went from one to zero. The review found it, a test proved it, and the fix closed it. Code and write-up are linked below." |
+| 2:35-2:50 | `reports/wa-review-after-full.md` totals (full second run) | "High findings went from one to zero. The review found it, a test proved it, and the fix closed it. Code and write-up are linked below." |
 
 Upload to YouTube or Vimeo as public. Paste the link into the submission.

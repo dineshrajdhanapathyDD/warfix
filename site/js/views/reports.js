@@ -3,7 +3,8 @@ import { notice, pageHead } from "../lib/ui.js";
 
 const FILES = [
   ["wa-review-before.md", "Security pillar review before the fix (52 of 52 best practices), written by the coding agent with the official skill."],
-  ["wa-review-after.md", "Targeted re-assessment of the five best practices the fix touched."],
+  ["wa-review-after-full.md", "Full second run of the skill on the current state (52 of 52 best practices). Includes the CloudFront TLS finding."],
+  ["wa-review-after.md", "Earlier targeted re-assessment of five best practices. Superseded by the full second run."],
   ["scorecard-before.json", "Command-line security test result before the fix (2 of 3)."],
   ["scorecard-after.json", "Same test after the fix (3 of 3)."],
   ["cdk-diff-before.txt", "CDK diff shown before the first deploy."],

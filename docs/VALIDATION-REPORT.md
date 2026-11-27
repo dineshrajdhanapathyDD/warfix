@@ -51,26 +51,32 @@ Only `iam:CreateUser` plus the attach step was ever attacked for real. The other
 | | Before | After |
 |---|---|---|
 | High findings | 1 | 0 |
-| Implemented best practices (of 52) | 5 | 9 |
-| Partially Implemented | 20 | 16 |
-| Security maturity | 3/5 | 4/5 (agent re-score of the changed best practices) |
+| Medium findings | 4 | 4 |
+| Low findings | 6 | 8 (two new, in components added since) |
+| Implemented best practices (of 52) | 5 | 8 |
+| Partially Implemented | 20 | 18 |
+| Not Implemented / Not Applicable | 4 / 7 | 4 / 7 |
+| Cannot Determine | 16 | 15 |
+| Security maturity | 3/5 | 4/5 |
 
-The after column is a targeted re-assessment of 5 best practices (`reports/wa-review-after.md`), not a second full run.
+The after column is a **full second run** of the official skill on the current state (`reports/wa-review-after-full.md`, 52 of 52). The corpus was re-acquired live and is identical to the first run. The report's own tally is checked by a test that parses its ledger.
+
+The second run also corrected an error of mine. SECURITY.md and README had said CloudFront enforces TLS 1.2 or later. The live distribution reports `MinimumProtocolVersion: TLSv1`, because the default `cloudfront.net` certificate ignores that setting. It is now finding L7, and the docs are fixed.
 
 ## 6. Automated tests
 
 | Suite | Command | Result |
 |---|---|---|
-| Data, Lambda logic, UI logic, CDK IAM assertions | `npm test` | 31 passed, 0 failed |
-| Deployed live API | `node scripts/api-integration.mjs <url>` | 8 of 8 passed |
-| All 8 dashboard views | browser script against the local preview | all rendered, no runtime or console errors |
-| Deployed dashboard | browser at the CloudFront origin: header health, Run Security Test, Findings, Explain with AI | "API healthy", 8/8 → 0/8 shown, explanation returned, no console errors, CORS working. The other six views were not re-checked on the deployed site. |
+| Data, Lambda logic, UI logic, CDK IAM assertions | `npm test` | 34 passed, 0 failed |
+| Deployed live API | `node scripts/api-integration.mjs <url>` | 9 of 9 passed |
+| All 8 dashboard views | browser script against the local preview and against the deployed site | all rendered on both, no runtime or console errors |
+| Deployed dashboard | browser at the CloudFront origin: header health, Run Security Test, Findings, Explain with AI | "API healthy", 8/8 → 0/8 shown, explanation returned, no console errors, CORS working |
 
 A bug found by the deployed test and fixed: "Run Security Test" triggered two renders and the first result was written into a discarded element. Fixed in `site/js/app.js` and `site/js/views/replay.js`.
 
 ## 7. Not validated
 
 - The other five Well-Architected pillars were not reviewed.
-- No full second run of the skill on the after state.
+- The 4/5 maturity score is the agent's judgment under the skill's rubric.
 - No automated browser test file is committed; the browser checks were run by script and are not repeatable from the repo.
 - The AI explanation is a model output. It was checked for faithfulness by reading it once per finding tested (H1, M1), not systematically.

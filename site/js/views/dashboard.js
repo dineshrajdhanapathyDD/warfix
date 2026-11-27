@@ -83,7 +83,7 @@ export function dashboard(ctx) {
         stacked(statusParts(sc.before)),
         h("div", { class: "label mt" }, "After (52)"),
         stacked(statusParts(sc.after)),
-        h("p", { class: "dim" }, "The after column re-assesses only the best practices the fix touched. It is not a second full run.")
+        h("p", { class: "dim" }, "After = a full second run of the skill on the current state, all 52 best practices. The review also found two new Low findings in the components added since.")
       ),
       h(
         "div",

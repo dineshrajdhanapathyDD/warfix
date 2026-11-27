@@ -6,7 +6,10 @@
     "risk": "Low",
     "evidence": "One account hosts several projects [User stated]",
     "recommendation": "Use a separate dev account",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "Several projects share the account [User stated]",
+    "recommendationAfter": "Use a separate dev account"
   },
   {
     "id": "SEC01-BP02",
@@ -15,7 +18,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Document control objectives",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Document control objectives"
   },
   {
     "id": "SEC01-BP03",
@@ -24,7 +30,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Subscribe to AWS security bulletins",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Subscribe to AWS security bulletins"
   },
   {
     "id": "SEC01-BP04",
@@ -33,7 +42,10 @@
     "risk": "",
     "evidence": "Lambda, API Gateway, DynamoDB managed (`lib/warfix-stack.ts:23-59`) [Observed in code/IaC]",
     "recommendation": "None",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "Lambda, API Gateway, DynamoDB, S3, CloudFront are managed (`lib/*.ts`) [Observed in code/IaC]",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC01-BP05",
@@ -42,7 +54,10 @@
     "risk": "Low",
     "evidence": "CDK IaC and tags (`bin/app.ts:16-19`); no policy-as-code check",
     "recommendation": "Add cdk-nag",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "IaC, tags, IAM policy assertions (`tests/stacks.test.ts`), CI (`.github/workflows/ci.yml`); no policy-as-code scanner",
+    "recommendationAfter": "Add cdk-nag"
   },
   {
     "id": "SEC01-BP06",
@@ -51,7 +66,10 @@
     "risk": "",
     "evidence": "No threat model in repo",
     "recommendation": "Write a short threat model",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "One-paragraph threat model and gap table in `SECURITY.md`; not a structured model",
+    "recommendationAfter": "Write a short STRIDE pass"
   },
   {
     "id": "SEC01-BP07",
@@ -60,7 +78,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Review new security features quarterly",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Review new security features quarterly"
   },
   {
     "id": "SEC02-BP01",
@@ -69,7 +90,10 @@
     "risk": "Medium",
     "evidence": "Distinct roles for Lambda and deploy; API callers anonymous (`lib/warfix-stack.ts:48-59`)",
     "recommendation": "Authenticate API callers",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "Distinct roles for notes function, live function and deploy role; callers of both APIs are anonymous",
+    "recommendationAfter": "Authenticate API callers"
   },
   {
     "id": "SEC02-BP02",
@@ -78,7 +102,10 @@
     "risk": "",
     "evidence": "Deploy role via STS, 1h session (`lib/warfix-stack.ts:61-67`)",
     "recommendation": "None",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "Deploy role via STS with 1h session (`lib/warfix-stack.ts:61-67`); Lambda roles; the browser holds no credentials",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC02-BP03",
@@ -87,7 +114,10 @@
     "risk": "",
     "evidence": "No secrets in code or config",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "No secrets in code, config or browser",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC02-BP04",
@@ -96,7 +126,10 @@
     "risk": "Low",
     "evidence": "Trust is an IAM user ARN (`bin/app.ts:12`)",
     "recommendation": "Use a federated role",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "Trust is an IAM user ARN (`bin/app.ts:12`)",
+    "recommendationAfter": "Use GitHub OIDC"
   },
   {
     "id": "SEC02-BP05",
@@ -105,7 +138,10 @@
     "risk": "",
     "evidence": "Credential age not visible in code",
     "recommendation": "Check credential report",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Credential age not visible in code",
+    "recommendationAfter": "Check the credential report"
   },
   {
     "id": "SEC03-BP01",
@@ -114,7 +150,10 @@
     "risk": "High",
     "evidence": "Lambda role scoped (`:46`); deploy role FullAccess (`:69-79`) [Verified live]",
     "recommendation": "Scope policy, see H1",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "Notes role: PutItem, Query. Deploy role: scoped inline policy, no managed policies [Verified live]. Live role scoped to specific ARNs (`lib/live-stack.ts:55-90`) except `iam:SimulateCustomPolicy` (AWS limitation)",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC03-BP02",
@@ -123,7 +162,10 @@
     "risk": "Medium",
     "evidence": "No permissions boundary or guardrail on deploy role",
     "recommendation": "Add boundary",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "Permissions boundary `warfix-dev-deploy-boundary` (`lib/warfix-stack.ts:119-146`) [Verified live: 7 of 8 actions explicitly denied by it]",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC03-BP03",
@@ -132,7 +174,10 @@
     "risk": "",
     "evidence": "No Access Analyzer in code",
     "recommendation": "Enable IAM Access Analyzer",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "No Access Analyzer in code",
+    "recommendationAfter": "Enable IAM Access Analyzer"
   },
   {
     "id": "SEC03-BP04",
@@ -141,7 +186,10 @@
     "risk": "",
     "evidence": "No resource sharing",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "No resource sharing",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC03-BP05",
@@ -150,7 +198,10 @@
     "risk": "",
     "evidence": "No third-party access",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "No third-party access",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC04-BP01",
@@ -159,7 +210,10 @@
     "risk": "Medium",
     "evidence": "Lambda logs 7 days (`:41-45`); no API access logs (`:52`)",
     "recommendation": "Enable API access logging",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "Lambda logs 7 days on both functions; no access logs on either API, S3 or CloudFront (exhaustive search)",
+    "recommendationAfter": "Enable access logging"
   },
   {
     "id": "SEC04-BP02",
@@ -168,7 +222,10 @@
     "risk": "Medium",
     "evidence": "No alarm resources in `lib/`",
     "recommendation": "Alarm on 4xx/5xx and Lambda errors",
-    "statusAfter": "Not Implemented"
+    "statusAfter": "Not Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "No alarm resource in any stack (exhaustive search)",
+    "recommendationAfter": "Alarm on 4xx, 5xx and Lambda errors"
   },
   {
     "id": "SEC05-BP01",
@@ -177,7 +234,10 @@
     "risk": "",
     "evidence": "Serverless, no VPC",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "Serverless, no VPC",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC05-BP02",
@@ -186,7 +246,10 @@
     "risk": "Medium",
     "evidence": "Stage throttling (`:55-56`); no resource policy",
     "recommendation": "Add resource policy or auth",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "Throttling on both APIs (`lib/warfix-stack.ts:55-56`, `lib/live-stack.ts:93-98`); CORS on live API; S3 private behind OAC",
+    "recommendationAfter": "Add authorizers or resource policies"
   },
   {
     "id": "SEC05-BP03",
@@ -195,7 +258,10 @@
     "risk": "Medium",
     "evidence": "No WAFv2 resource in `lib/`",
     "recommendation": "Add AWS WAF",
-    "statusAfter": "Not Implemented"
+    "statusAfter": "Not Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "No WAFv2 resource in `lib/`",
+    "recommendationAfter": "Add AWS WAF on CloudFront and the APIs"
   },
   {
     "id": "SEC05-BP04",
@@ -204,7 +270,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Manage WAF rules as code",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Manage WAF rules as code"
   },
   {
     "id": "SEC06-BP01",
@@ -213,7 +282,10 @@
     "risk": "Low",
     "evidence": "Managed runtime Node 22 (`:34`); no dependency scan",
     "recommendation": "Add `npm audit`",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "Managed Node.js 22 runtime; no dependency scan in CI",
+    "recommendationAfter": "Add `npm audit`"
   },
   {
     "id": "SEC06-BP02",
@@ -222,7 +294,10 @@
     "risk": "",
     "evidence": "Lambda managed runtime",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "Lambda managed runtime",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC06-BP03",
@@ -231,7 +306,10 @@
     "risk": "",
     "evidence": "No SSH or interactive compute",
     "recommendation": "None",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "No SSH or interactive compute",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC06-BP04",
@@ -240,7 +318,10 @@
     "risk": "Low",
     "evidence": "No code signing config (`:32-46`)",
     "recommendation": "Add Lambda code signing",
-    "statusAfter": "Not Implemented"
+    "statusAfter": "Not Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "No code signing config (exhaustive search)",
+    "recommendationAfter": "Add Lambda code signing"
   },
   {
     "id": "SEC06-BP05",
@@ -249,7 +330,10 @@
     "risk": "Low",
     "evidence": "AWS patches runtime; no deprecation check",
     "recommendation": "Track runtime EOL",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "AWS patches the runtime; no deprecation check",
+    "recommendationAfter": "Track runtime end-of-life"
   },
   {
     "id": "SEC07-BP01",
@@ -258,7 +342,10 @@
     "risk": "",
     "evidence": "Data are free-text notes, no scheme",
     "recommendation": "Define classification",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Data are free-text notes; no scheme",
+    "recommendationAfter": "Define a classification"
   },
   {
     "id": "SEC07-BP02",
@@ -267,7 +354,10 @@
     "risk": "Low",
     "evidence": "Encrypted, PITR (`:28`)",
     "recommendation": "Tag data sensitivity",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "Encrypted at rest and in transit; Bedrock input limited to fixed finding text (`lambda/live/lib.js`)",
+    "recommendationAfter": "Tag data sensitivity"
   },
   {
     "id": "SEC07-BP03",
@@ -276,7 +366,10 @@
     "risk": "",
     "evidence": "No sensitive-data discovery needed at this size",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "No sensitive-data discovery needed at this size",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC07-BP04",
@@ -285,7 +378,10 @@
     "risk": "Low",
     "evidence": "No TTL attribute (`:23-31`)",
     "recommendation": "Add TTL",
-    "statusAfter": "Not Implemented"
+    "statusAfter": "Not Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "No TTL attribute (exhaustive search)",
+    "recommendationAfter": "Add TTL"
   },
   {
     "id": "SEC08-BP01",
@@ -294,7 +390,10 @@
     "risk": "Low",
     "evidence": "AWS-owned key (`:23-31`)",
     "recommendation": "Consider CMK",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "AWS-owned and S3-managed keys",
+    "recommendationAfter": "Consider a customer managed key"
   },
   {
     "id": "SEC08-BP02",
@@ -303,7 +402,10 @@
     "risk": "",
     "evidence": "DynamoDB encrypts at rest by default",
     "recommendation": "None",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "DynamoDB default encryption; S3 `S3_MANAGED` (`lib/site-stack.ts:17`)",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC08-BP03",
@@ -312,7 +414,10 @@
     "risk": "Low",
     "evidence": "PITR on (`:28`); no Backup plan",
     "recommendation": "Add AWS Backup",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "PITR on (`lib/warfix-stack.ts:28`); no Backup plan; S3 not versioned",
+    "recommendationAfter": "Add AWS Backup"
   },
   {
     "id": "SEC08-BP04",
@@ -321,7 +426,10 @@
     "risk": "Medium",
     "evidence": "Lambda scoped; deploy role has `AmazonDynamoDBFullAccess` (`:74`)",
     "recommendation": "See H1",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "S3 Block Public Access and OAC (`lib/site-stack.ts:16,29`) [Verified live: direct S3 access returns 403]; Lambda roles scoped; deploy role scoped",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC09-BP01",
@@ -330,7 +438,10 @@
     "risk": "",
     "evidence": "Default execute-api endpoint, AWS-managed cert",
     "recommendation": "None",
-    "statusAfter": "Not Applicable"
+    "statusAfter": "Not Applicable",
+    "riskAfter": "",
+    "evidenceAfter": "Default execute-api and cloudfront.net certificates, AWS-managed",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC09-BP02",
@@ -339,7 +450,10 @@
     "risk": "",
     "evidence": "execute-api endpoint is HTTPS-only",
     "recommendation": "None",
-    "statusAfter": "Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "HTTPS only everywhere (`lib/site-stack.ts:18,30`); CloudFront minimum protocol TLSv1 [Verified live]",
+    "recommendationAfter": "Custom domain with ACM certificate and TLS 1.2 policy"
   },
   {
     "id": "SEC09-BP03",
@@ -348,7 +462,10 @@
     "risk": "Medium",
     "evidence": "Lambda→DynamoDB SigV4; client→API unauthenticated (`:48-59`)",
     "recommendation": "Add authorizer",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "Service-to-service calls use SigV4; clients of both APIs are unauthenticated",
+    "recommendationAfter": "Add authorizers"
   },
   {
     "id": "SEC10-BP01",
@@ -357,7 +474,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Define contacts",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Define contacts"
   },
   {
     "id": "SEC10-BP02",
@@ -366,7 +486,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Write incident plan",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Write an incident plan"
   },
   {
     "id": "SEC10-BP03",
@@ -375,7 +498,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Write playbooks",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Write playbooks"
   },
   {
     "id": "SEC10-BP04",
@@ -384,7 +510,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Run a game day",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Run a game day"
   },
   {
     "id": "SEC10-BP05",
@@ -393,7 +522,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Hold post-incident reviews",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Hold post-incident reviews"
   },
   {
     "id": "SEC11-BP01",
@@ -402,7 +534,10 @@
     "risk": "",
     "evidence": "Not observed within declared scope",
     "recommendation": "Name a security owner",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Not observed within declared scope",
+    "recommendationAfter": "Name a security owner"
   },
   {
     "id": "SEC11-BP02",
@@ -411,7 +546,10 @@
     "risk": "Low",
     "evidence": "Input checks in `lambda/handler.js:20-27`",
     "recommendation": "Add request validator",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "Input validation in both handlers; model output validated; no API Gateway request validators; no Bedrock Guardrail",
+    "recommendationAfter": "Add request validators"
   },
   {
     "id": "SEC11-BP03",
@@ -420,7 +558,10 @@
     "risk": "Medium",
     "evidence": "`scripts/scorecard.ps1` tests behavior; no SAST or dependency scan",
     "recommendation": "Add scans",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "31 tests, 8 integration checks, CI with synth and tests; no SAST, dependency or IaC scanning",
+    "recommendationAfter": "Add scans"
   },
   {
     "id": "SEC11-BP04",
@@ -429,7 +570,10 @@
     "risk": "Low",
     "evidence": "Scorecard performs an escalation test",
     "recommendation": "Broaden tests",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Low",
+    "evidenceAfter": "Escalation probe and simulator matrix; no external penetration test",
+    "recommendationAfter": "Broaden tests"
   },
   {
     "id": "SEC11-BP05",
@@ -438,7 +582,10 @@
     "risk": "",
     "evidence": "No VCS history in scope",
     "recommendation": "Require reviews",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "Repository review settings not visible",
+    "recommendationAfter": "Require pull-request reviews"
   },
   {
     "id": "SEC11-BP06",
@@ -447,7 +594,10 @@
     "risk": "",
     "evidence": "No package repository config",
     "recommendation": "Consider CodeArtifact",
-    "statusAfter": "Cannot Determine"
+    "statusAfter": "Cannot Determine",
+    "riskAfter": "",
+    "evidenceAfter": "No package repository configuration",
+    "recommendationAfter": "Consider CodeArtifact"
   },
   {
     "id": "SEC11-BP07",
@@ -456,7 +606,10 @@
     "risk": "High",
     "evidence": "Programmatic CDK deploy; deploy role can mint principals (`:69-79`) [Verified live]",
     "recommendation": "See H1",
-    "statusAfter": "Implemented"
+    "statusAfter": "Implemented",
+    "riskAfter": "",
+    "evidenceAfter": "CDK deploy with `cdk diff` before every deploy; deploy identity cannot create principals [Verified live]",
+    "recommendationAfter": "None"
   },
   {
     "id": "SEC11-BP08",
@@ -465,6 +618,9 @@
     "risk": "Medium",
     "evidence": "Pipeline permissions probed manually only",
     "recommendation": "Schedule the probe",
-    "statusAfter": "Partially Implemented"
+    "statusAfter": "Partially Implemented",
+    "riskAfter": "Medium",
+    "evidenceAfter": "`POST /check` probes the pipeline role on demand; not scheduled and not in CI",
+    "recommendationAfter": "Schedule the probe"
   }
 ]

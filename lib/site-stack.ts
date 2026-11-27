@@ -24,6 +24,8 @@ export class SiteStack extends cdk.Stack {
       comment: "warfix-dev-site",
       defaultRootObject: "index.html",
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
+      // NOTE: with the default cloudfront.net certificate CloudFront ignores this and keeps TLSv1 (verified live, finding L7).
+      // Enforcing TLS 1.2 needs a custom domain with an ACM certificate.
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),

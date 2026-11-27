@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File scripts/scorecard.ps1 -Label after    #
 
 # Dashboard and live API
 npx cdk deploy warfix-dev-live
-node scripts/api-integration.mjs <LiveApiUrl>      # 8 integration checks against the deployed API
+node scripts/api-integration.mjs <LiveApiUrl>      # 9 integration checks against the deployed API
 npx cdk deploy warfix-dev-site
 ```
 
@@ -69,7 +69,7 @@ The scorecard assumes the deploy role and tries to create IAM user `warfix-attac
 
 ## Tests
 
-`npm test` runs 31 tests:
+`npm test` runs 34 tests:
 - **Data integrity:** 52 unique best practices, status counts match the report, finding severity counts match, scorecard files support the 2/3 and 3/3 claims, planned services are never listed as deployed.
 - **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation.
 - **UI logic:** finding and best-practice filters, remediation progress.
@@ -107,9 +107,9 @@ npx cdk destroy warfix-dev
 
 ## Known limits
 
-- The "after" review is a targeted re-assessment of the five changed best practices, not a second full run.
+- The "after" review is a full second run of the skill (52 of 52, `reports/wa-review-after-full.md`). It found two new Low findings, including that CloudFront accepts TLSv1: the default certificate ignores the TLS 1.2 policy in the CDK code.
 - Medium findings remain: unauthenticated notes API with no WAF, no access logs or alarms, no automated scans in CI beyond the tests, deploy role trusts an IAM user. They are accepted for an MVP.
-- 16 of 52 best practices are "Cannot Determine" because they live at account level.
+- 15 of 52 best practices are "Cannot Determine" because they live at account level.
 - The live check's "before" column is simulated from the four old AWS managed policies. Only `iam:CreateUser` was attacked for real.
 
 ## License

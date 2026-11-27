@@ -151,6 +151,32 @@
       "impact": "A wider blast radius if one workload is compromised.",
       "recommendation": "Use a separate dev account.",
       "resource": "AWS account"
+    },
+    {
+      "id": "L7",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC09-BP02"
+      ],
+      "title": "CloudFront enforces TLSv1 as the minimum protocol",
+      "description": "The default cloudfront.net certificate ignores the TLS 1.2 policy set in the CDK code, so the live distribution reports TLSv1. An earlier version of the docs wrongly said TLS 1.2 or later.",
+      "impact": "Older TLS versions are accepted for the dashboard.",
+      "recommendation": "Use a custom domain with an ACM certificate and a TLS 1.2 security policy.",
+      "resource": "CloudFront distribution warfix-dev-site"
+    },
+    {
+      "id": "L8",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC11-BP02"
+      ],
+      "title": "No Bedrock Guardrail on the AI explainer",
+      "description": "The explainer relies on fixed inputs and local output validation instead of a Bedrock Guardrail. The model only sees bundled finding text, output must be a flat JSON object, command-shaped text is rejected, and the UI renders it as text.",
+      "impact": "Model output is checked only by local rules.",
+      "recommendation": "Add a Bedrock Guardrail if the explainer ever accepts free text.",
+      "resource": "Lambda warfix-dev-live-fn"
     }
   ]
 }

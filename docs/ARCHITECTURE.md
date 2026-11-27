@@ -33,7 +33,7 @@ flowchart LR
 | warfix-dev | Lambda | `warfix-dev-notes-fn` (Node.js 22) |
 | warfix-dev | DynamoDB | `warfix-dev-notes` on demand, point-in-time recovery |
 | warfix-dev | IAM | function role (PutItem, Query); `warfix-dev-deploy-role` with scoped policy and boundary `warfix-dev-deploy-boundary` |
-| warfix-dev-site | S3, CloudFront | private bucket, OAC, TLS 1.2+, managed security headers |
+| warfix-dev-site | S3, CloudFront | private bucket, OAC, HTTPS redirect, managed security headers; minimum TLS is TLSv1 because of the default certificate (finding L7) |
 | warfix-dev-live | API Gateway, Lambda, CloudWatch Logs | `warfix-dev-live-api`, `warfix-dev-live-fn`, 7-day log retention |
 | warfix-dev-live | Bedrock | `InvokeModel` on `us.amazon.nova-2-lite-v1:0` only |
 

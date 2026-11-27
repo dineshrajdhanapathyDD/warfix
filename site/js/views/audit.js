@@ -70,7 +70,7 @@ export function audit(ctx) {
       )
     ),
     h("h2", {}, "Security: status of all 52 best practices"),
-    h("div", { class: "card mb" }, h("div", { class: "label" }, "Before"), stacked(Object.entries(review.statusCounts.before).map(([k, v]) => ({ label: k, value: v, color: STATUS_COLORS[k] }))), h("div", { class: "label mt" }, "After (targeted re-assessment)"), stacked(Object.entries(review.statusCounts.after).map(([k, v]) => ({ label: k, value: v, color: STATUS_COLORS[k] })))),
+    h("div", { class: "card mb" }, h("div", { class: "label" }, "Before"), stacked(Object.entries(review.statusCounts.before).map(([k, v]) => ({ label: k, value: v, color: STATUS_COLORS[k] }))), h("div", { class: "label mt" }, "After (full second run)"), stacked(Object.entries(review.statusCounts.after).map(([k, v]) => ({ label: k, value: v, color: STATUS_COLORS[k] })))),
     h("h2", {}, "Security questions"),
     h(
       "div",

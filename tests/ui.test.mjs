@@ -30,15 +30,15 @@ test("filterBps by question and risk", () => {
 
 test("unique and countBy", () => {
   assert.deepEqual(unique(findings, "pillar"), ["Security"]);
-  assert.equal(countBy(findings, "severity").Low, 6);
+  assert.equal(countBy(findings, "severity").Low, 8);
 });
 
 test("remediation progress reflects verified findings only", () => {
   const p = remediationProgress(findings);
   assert.equal(p.verified, 1);
-  assert.equal(p.total, 11);
-  assert.equal(p.open, 10);
-  assert.equal(p.percent, 9);
+  assert.equal(p.total, 13);
+  assert.equal(p.open, 12);
+  assert.equal(p.percent, 8);
 });
 
 test("sortFindings puts High before Medium before Low", () => {
