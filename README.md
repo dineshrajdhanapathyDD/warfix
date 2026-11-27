@@ -30,7 +30,7 @@ Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Arch
 - **Live Replay** calls a read-only API that uses the IAM policy simulator on the old four policies and on the deployed role. It creates and changes nothing. The real attack results are shown from the recorded command-line runs.
 - **AI explainer** (Amazon Bedrock, Nova 2 Lite) explains one saved finding. It accepts only finding ids, output is validated, and it is always labelled AI-generated and not evidence.
 
-## What is deployed (account 466742534146, us-east-1)
+## What is deployed (us-east-1)
 
 | Stack | Contents |
 |---|---|
@@ -75,7 +75,7 @@ The scorecard assumes the deploy role and tries to create IAM user `warfix-attac
 - **UI logic:** finding and best-practice filters, remediation progress.
 - **IAM policy assertions (CDK):** in `after` mode there are no managed policies, a permissions boundary is set, no IAM write action is allowed, PassRole is limited to Lambda; the live stack has no wildcard actions and one scoped Bedrock model.
 
-Also: `scripts/api-integration.mjs` (deployed API) and CI in `.github/workflows/ci.yml` (synth plus tests, no AWS credentials).
+Also: `scripts/scan-account-id.mjs <account-id> [site-url]` (checks that the repo and the deployed site do not contain your AWS account id; the id is passed on the command line, never stored), `scripts/api-integration.mjs` (deployed API) and CI in `.github/workflows/ci.yml` (synth plus tests, no AWS credentials).
 
 ## Layout
 

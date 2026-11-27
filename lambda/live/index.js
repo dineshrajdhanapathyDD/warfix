@@ -42,7 +42,7 @@ const respond = (statusCode, body) => ({
     "access-control-allow-origin": ALLOWED_ORIGIN,
     "cache-control": "no-store",
   },
-  body: JSON.stringify(body),
+  body: lib.maskAccount(JSON.stringify(body), ACCOUNT), // the account id never leaves the API
 });
 
 async function loadBeforeDocs() {

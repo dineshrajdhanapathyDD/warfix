@@ -25,7 +25,7 @@ Security maturity: **4 / 5** (was 3 / 5). Findings: **0 Critical, 0 High, 4 Medi
 ```plantuml
 @startuml
 actor Browser
-rectangle "us-east-1 / 466742534146" {
+rectangle "us-east-1 / <account-id>" {
   rectangle "warfix-dev-site" { [CloudFront (default cert)] as CF ; database "S3 private, OAC" as S3 }
   rectangle "warfix-dev" {
     [API Gateway notes API\n(no authorizer, no WAF)] as API

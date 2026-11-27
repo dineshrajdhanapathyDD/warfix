@@ -2,7 +2,7 @@
 
 Deployed and proposed are shown separately. The dashboard's Architecture page derives the deployed list from the CloudFormation templates of stacks verified as deployed (`data-src/deployed-stacks.json`, checked 2026-11-27 with `aws cloudformation list-stacks`).
 
-## Deployed (account 466742534146, us-east-1)
+## Deployed (us-east-1)
 
 ```mermaid
 flowchart LR

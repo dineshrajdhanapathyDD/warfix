@@ -29,6 +29,12 @@ function buildActions(account, fnArn) {
   ];
 }
 
+/** Replace every occurrence of the account id in serialized output, so API responses never expose it. */
+function maskAccount(text, account) {
+  if (!account) return text;
+  return text.split(account).join("<account-id>");
+}
+
 function normalizeDecision(evalDecision) {
   return evalDecision === "allowed" ? "allowed" : "denied";
 }
@@ -98,4 +104,4 @@ function buildExplainPrompt(finding) {
   };
 }
 
-module.exports = { ROLE_NAME, buildActions, normalizeDecision, summarize, containsCommand, extractJson, validateExplain, buildExplainPrompt, EXPLAIN_KEYS };
+module.exports = { ROLE_NAME, buildActions, maskAccount, normalizeDecision, summarize, containsCommand, extractJson, validateExplain, buildExplainPrompt, EXPLAIN_KEYS };

@@ -13,11 +13,11 @@ WARNING Ignoring 'minimumProtocolVersion': it has no effect without a custom 'ce
    Acknowledge with 'Annotation::@aws-cdk/aws-cloudfront:minimumProtocolVersionWithoutCertificate'
 start: Building warfix-dev-site Template
 success: Built warfix-dev-site Template
-start: Publishing warfix-dev-site Template (466742534146-us-east-1-8eaf5422)
-success: Published warfix-dev-site Template (466742534146-us-east-1-8eaf5422)
+start: Publishing warfix-dev-site Template (<account-id>-us-east-1-8eaf5422)
+success: Published warfix-dev-site Template (<account-id>-us-east-1-8eaf5422)
 Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
 
-Stack warfix-dev-site (aws://466742534146/us-east-1)
+Stack warfix-dev-site (aws://<account-id>/us-east-1)
 Resources
 [~] Custom::CDKBucketDeployment DeploySite/CustomResource DeploySiteCustomResourceE47C9748 may be replaced
  └─ [~] SourceObjectKeys (may cause replacement)

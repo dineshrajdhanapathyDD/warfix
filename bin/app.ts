@@ -9,18 +9,21 @@ if (mode !== "before" && mode !== "after") {
   throw new Error(`context "mode" must be "before" or "after", got "${mode}"`);
 }
 
-new WarfixStack(app, "warfix-dev", {
-  mode,
-  trustedUserArn: app.node.tryGetContext("trustedUserArn") ?? "arn:aws:iam::466742534146:user/DD-IAM-ADMIN",
-  env: { account: "466742534146", region: "us-east-1" },
-});
+// The account comes from your AWS credentials (CDK sets CDK_DEFAULT_ACCOUNT). No account id is stored in this repository.
+// Without credentials (for example CI synth) the stacks are environment-agnostic and use a placeholder for the trust ARN.
+const account = process.env.CDK_DEFAULT_ACCOUNT;
+const env = { account, region: "us-east-1" };
 
-new SiteStack(app, "warfix-dev-site", {
-  env: { account: "466742534146", region: "us-east-1" },
-});
+// The IAM user allowed to assume the deploy role. Override with: -c trustedUserArn=arn:aws:iam::<account-id>:user/<name>
+const trustedUserName = app.node.tryGetContext("trustedUserName") ?? "DD-IAM-ADMIN";
+const trustedUserArn = app.node.tryGetContext("trustedUserArn") ?? `arn:aws:iam::${account ?? "123456789012"}:user/${trustedUserName}`;
+
+new WarfixStack(app, "warfix-dev", { mode, trustedUserArn, env });
+
+new SiteStack(app, "warfix-dev-site", { env });
 
 new LiveStack(app, "warfix-dev-live", {
-  env: { account: "466742534146", region: "us-east-1" },
+  env,
   siteOrigin: app.node.tryGetContext("siteOrigin") ?? "https://d1jmefot0rr56l.cloudfront.net",
   notesApiUrl: app.node.tryGetContext("notesApiUrl") ?? "https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/",
   modelId: app.node.tryGetContext("modelId") ?? "us.amazon.nova-2-lite-v1:0",

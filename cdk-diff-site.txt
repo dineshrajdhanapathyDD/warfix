@@ -13,11 +13,11 @@ WARNING Ignoring 'minimumProtocolVersion': it has no effect without a custom 'ce
    Acknowledge with 'Annotation::@aws-cdk/aws-cloudfront:minimumProtocolVersionWithoutCertificate'
 start: Building warfix-dev-site Template
 success: Built warfix-dev-site Template
-start: Publishing warfix-dev-site Template (466742534146-us-east-1-73c7a3c1)
-success: Published warfix-dev-site Template (466742534146-us-east-1-73c7a3c1)
+start: Publishing warfix-dev-site Template (<account-id>-us-east-1-73c7a3c1)
+success: Published warfix-dev-site Template (<account-id>-us-east-1-73c7a3c1)
 Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
 
-Stack warfix-dev-site (aws://466742534146/us-east-1)
+Stack warfix-dev-site (aws://<account-id>/us-east-1)
 IAM Statement Changes
 ┌───┬────────────────────────────────────────────────────────────────────────────────┬────────┬───────────────────────────────┬────────────────────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │   │ Resource                                                                       │ Effect │ Action                        │ Principal                                                                      │ Condition                                                                                                 │
@@ -51,8 +51,8 @@ IAM Statement Changes
 │ + │ *                                                                              │ Allow  │ cloudfront:CreateInvalidation │ AWS:${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │                                                                                                           │
 │   │                                                                                │        │ cloudfront:GetInvalidation    │                                                                                │                                                                                                           │
 ├───┼────────────────────────────────────────────────────────────────────────────────┼────────┼───────────────────────────────┼────────────────────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ + │ arn:${AWS::Partition}:s3:::cdk-hnb659fds-assets-466742534146-us-east-1         │ Allow  │ s3:GetBucket*                 │ AWS:${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │                                                                                                           │
-│   │ arn:${AWS::Partition}:s3:::cdk-hnb659fds-assets-466742534146-us-east-1/*       │        │ s3:GetObject*                 │                                                                                │                                                                                                           │
+│ + │ arn:${AWS::Partition}:s3:::cdk-hnb659fds-assets-<account-id>-us-east-1         │ Allow  │ s3:GetBucket*                 │ AWS:${Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/ServiceRole} │                                                                                                           │
+│   │ arn:${AWS::Partition}:s3:::cdk-hnb659fds-assets-<account-id>-us-east-1/*       │        │ s3:GetObject*                 │                                                                                │                                                                                                           │
 │   │                                                                                │        │ s3:List*                      │                                                                                │                                                                                                           │
 └───┴────────────────────────────────────────────────────────────────────────────────┴────────┴───────────────────────────────┴────────────────────────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 IAM Policy Changes

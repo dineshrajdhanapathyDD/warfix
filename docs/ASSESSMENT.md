@@ -1,6 +1,6 @@
 # Warfix 2.0: Phase 1 technical assessment and plan
 
-Date: 2026-11-27. Source of truth: this repository and the deployed stacks in account 466742534146, us-east-1.
+Date: 2026-11-27. Source of truth: this repository and the deployed stacks in account <account-id>, us-east-1.
 
 ## 1. What exists today (verified)
 

@@ -21,6 +21,21 @@ test("summarize counts open paths", () => {
   assert.equal(s.afterMatchesExpected, false);
 });
 
+test("maskAccount removes every occurrence of the account id", () => {
+  const body = JSON.stringify({ a: "arn:aws:iam::123456789012:user/x", b: ["arn:aws:lambda:us-east-1:123456789012:function:f"] });
+  const masked = lib.maskAccount(body, "123456789012");
+  assert.ok(!masked.includes("123456789012"));
+  assert.equal((masked.match(/<account-id>/g) || []).length, 2);
+  assert.equal(lib.maskAccount("nothing here", "123456789012"), "nothing here");
+  assert.equal(lib.maskAccount("keep", undefined), "keep");
+});
+
+test("action resources built for a real account can be fully masked", () => {
+  const acct = "123456789012";
+  const rows = lib.buildActions(acct, `arn:aws:lambda:us-east-1:${acct}:function:f`);
+  assert.ok(!lib.maskAccount(JSON.stringify(rows), acct).includes(acct));
+});
+
 test("normalizeDecision treats every deny as denied", () => {
   assert.equal(lib.normalizeDecision("allowed"), "allowed");
   assert.equal(lib.normalizeDecision("explicitDeny"), "denied");

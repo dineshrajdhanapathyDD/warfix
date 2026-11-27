@@ -9,30 +9,30 @@ npm notice To update run: npm install -g npm@12.2.3
 npm notice
 start: Building warfix-dev Template
 success: Built warfix-dev Template
-start: Publishing warfix-dev Template (466742534146-us-east-1-9fa1db4e)
-success: Published warfix-dev Template (466742534146-us-east-1-9fa1db4e)
+start: Publishing warfix-dev Template (<account-id>-us-east-1-9fa1db4e)
+success: Published warfix-dev Template (<account-id>-us-east-1-9fa1db4e)
 Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
 
-Stack warfix-dev (aws://466742534146/us-east-1)
+Stack warfix-dev (aws://<account-id>/us-east-1)
 IAM Statement Changes
 ┌───┬────────────────────────────────┬────────┬───────────────────────┬─────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │   │ Resource                       │ Effect │ Action                │ Principal                                       │ Condition                                                                                                                             │
 ├───┼────────────────────────────────┼────────┼───────────────────────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ + │ ${DeployRole.Arn}              │ Allow  │ sts:AssumeRole        │ AWS:arn:aws:iam::466742534146:user/DD-IAM-ADMIN │                                                                                                                                       │
+│ + │ ${DeployRole.Arn}              │ Allow  │ sts:AssumeRole        │ AWS:arn:aws:iam::<account-id>:user/DD-IAM-ADMIN │                                                                                                                                       │
 ├───┼────────────────────────────────┼────────┼───────────────────────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ + │ ${NotesApi/CloudWatchRole.Arn} │ Allow  │ sts:AssumeRole        │ Service:apigateway.amazonaws.com                │                                                                                                                                       │
 ├───┼────────────────────────────────┼────────┼───────────────────────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ + │ ${NotesFn.Arn}                 │ Allow  │ lambda:InvokeFunction │ Service:apigateway.amazonaws.com                │ "ArnLike": {                                                                                                                          │
-│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${NotesApi2FFCBC92}/${NotesApi/DeploymentStage.dev}/*/*" │
+│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:<account-id>:${NotesApi2FFCBC92}/${NotesApi/DeploymentStage.dev}/*/*" │
 │   │                                │        │                       │                                                 │ }                                                                                                                                     │
 │ + │ ${NotesFn.Arn}                 │ Allow  │ lambda:InvokeFunction │ Service:apigateway.amazonaws.com                │ "ArnLike": {                                                                                                                          │
-│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${NotesApi2FFCBC92}/test-invoke-stage/*/*"               │
+│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:<account-id>:${NotesApi2FFCBC92}/test-invoke-stage/*/*"               │
 │   │                                │        │                       │                                                 │ }                                                                                                                                     │
 │ + │ ${NotesFn.Arn}                 │ Allow  │ lambda:InvokeFunction │ Service:apigateway.amazonaws.com                │ "ArnLike": {                                                                                                                          │
-│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${NotesApi2FFCBC92}/${NotesApi/DeploymentStage.dev}/*/"  │
+│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:<account-id>:${NotesApi2FFCBC92}/${NotesApi/DeploymentStage.dev}/*/"  │
 │   │                                │        │                       │                                                 │ }                                                                                                                                     │
 │ + │ ${NotesFn.Arn}                 │ Allow  │ lambda:InvokeFunction │ Service:apigateway.amazonaws.com                │ "ArnLike": {                                                                                                                          │
-│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${NotesApi2FFCBC92}/test-invoke-stage/*/"                │
+│   │                                │        │                       │                                                 │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:<account-id>:${NotesApi2FFCBC92}/test-invoke-stage/*/"                │
 │   │                                │        │                       │                                                 │ }                                                                                                                                     │
 ├───┼────────────────────────────────┼────────┼───────────────────────┼─────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ + │ ${NotesFn/ServiceRole.Arn}     │ Allow  │ sts:AssumeRole        │ Service:lambda.amazonaws.com                    │                                                                                                                                       │

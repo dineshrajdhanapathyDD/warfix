@@ -2,7 +2,7 @@
 
 > **Classification: CONFIDENTIAL** — contains infrastructure detail and unremediated security gaps. Do not post to broadly visible channels.
 
-Review run with the `aws-well-architected-review` skill from Agent Toolkit for AWS, date 2026-11-27, region us-east-1, account 466742534146. State reviewed: stack `warfix-dev` deployed with `-c mode=before`.
+Review run with the `aws-well-architected-review` skill from Agent Toolkit for AWS, date 2026-11-27, region us-east-1, account <account-id>. State reviewed: stack `warfix-dev` deployed with `-c mode=before`.
 
 ## Coverage audit
 - BPs evaluated: 52 / 52 (Security pillar, pillar-scoped)
@@ -22,7 +22,7 @@ Top finding: the deploy role carries `IAMFullAccess` plus three other FullAccess
 ```plantuml
 @startuml
 actor Client
-rectangle "AWS account 466742534146 / us-east-1" {
+rectangle "AWS account <account-id> / us-east-1" {
   [API Gateway REST\nwarfix-dev-notes-api\n(no authorizer, no WAF)] as APIGW
   [Lambda warfix-dev-notes-fn] as FN
   database "DynamoDB\nwarfix-dev-notes" as DDB

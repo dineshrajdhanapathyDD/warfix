@@ -46,7 +46,7 @@ The proof is now an interactive control center at https://d1jmefot0rr56l.cloudfr
 - **Data from the real files.** A build script turns the saved review reports and scorecard JSON into the dashboard's data, and fails if a finding references a best practice that is not in the review.
 - **Live policy check.** A read-only API uses the IAM policy simulator on the old four policies and on the deployed role: **8 of 8 escalation paths open before, 0 of 8 after**, with the legitimate deploy allowed in both. It creates nothing in the account.
 - **AI explainer.** Amazon Bedrock (Nova 2 Lite) explains one saved finding. Output is validated, labelled AI-generated, and never treated as evidence.
-- **Tests.** 34 automated tests (data integrity, Lambda logic, UI logic, IAM policy assertions in CDK) plus 8 integration checks against the deployed API.
+- **Tests.** 34 automated tests (data integrity, Lambda logic, UI logic, IAM policy assertions in CDK) plus 9 integration checks against the deployed API.
 - The official skill still performs the review. The dashboard only presents its saved output.
 
 ## Honest limits

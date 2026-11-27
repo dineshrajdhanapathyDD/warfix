@@ -9,11 +9,11 @@ npm notice To update run: npm install -g npm@12.2.3
 npm notice
 start: Building warfix-dev-live Template
 success: Built warfix-dev-live Template
-start: Publishing warfix-dev-live Template (466742534146-us-east-1-3e4798e1)
-success: Published warfix-dev-live Template (466742534146-us-east-1-3e4798e1)
+start: Publishing warfix-dev-live Template (<account-id>-us-east-1-3e4798e1)
+success: Published warfix-dev-live Template (<account-id>-us-east-1-3e4798e1)
 Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
 
-Stack warfix-dev-live (aws://466742534146/us-east-1)
+Stack warfix-dev-live (aws://<account-id>/us-east-1)
 Resources
 [~] AWS::Lambda::Function LiveFn LiveFn32A07A38
  └─ [~] Code

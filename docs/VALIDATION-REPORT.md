@@ -1,6 +1,6 @@
 # Before and after validation report
 
-Date: 2026-11-27. Account 466742534146, us-east-1. Every number below comes from a saved file or a command run for this report.
+Date: 2026-11-27. Region us-east-1. Every number below comes from a saved file or a command run for this report.
 
 ## 1. The finding
 

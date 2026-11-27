@@ -9,11 +9,11 @@ npm notice To update run: npm install -g npm@12.2.3
 npm notice
 start: Building warfix-dev Template
 success: Built warfix-dev Template
-start: Publishing warfix-dev Template (466742534146-us-east-1-ef6aeb73)
-success: Published warfix-dev Template (466742534146-us-east-1-ef6aeb73)
+start: Publishing warfix-dev Template (<account-id>-us-east-1-ef6aeb73)
+success: Published warfix-dev Template (<account-id>-us-east-1-ef6aeb73)
 Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
 
-Stack warfix-dev (aws://466742534146/us-east-1)
+Stack warfix-dev (aws://<account-id>/us-east-1)
 IAM Statement Changes
 ┌───┬────────────────────────────────────────────────────────────────────────────┬────────┬────────────────────────────────────┬───────────────────┬─────────────────────────────────────────────────┐
 │   │ Resource                                                                   │ Effect │ Action                             │ Principal         │ Condition                                       │
