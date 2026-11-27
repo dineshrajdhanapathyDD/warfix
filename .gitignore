@@ -5,3 +5,7 @@ bin/*.js
 lib/*.js
 !lambda/*.js
 .scorecard-tmp
+*.log
+.playwright-mcp
+deploy-*.log
+verify-site.txt
