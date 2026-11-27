@@ -1,0 +1,9 @@
+{
+    "stacks":  [
+                   "warfix-dev",
+                   "warfix-dev-live",
+                   "warfix-dev-site"
+               ],
+    "verifiedAt":  "2026-11-27T07:53:52Z",
+    "source":  "aws cloudformation list-stacks"
+}

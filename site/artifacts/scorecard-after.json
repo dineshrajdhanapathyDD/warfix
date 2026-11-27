@@ -1,0 +1,24 @@
+﻿{
+    "passed":  3,
+    "label":  "after",
+    "timestamp":  "2026-11-27T09:38:46",
+    "total":  3,
+    "checks":  [
+                   {
+                       "Check":  "Escalation blocked (create admin user)",
+                       "Pass":  true,
+                       "Detail":  "aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateUser operation: User:"
+                   },
+                   {
+                       "Check":  "Legit deploy works (update Lambda code)",
+                       "Pass":  true,
+                       "Detail":  "2026-11-27T04:08:40.000+0000"
+                   },
+                   {
+                       "Check":  "API healthy (GET /)",
+                       "Pass":  true,
+                       "Detail":  "HTTP 200"
+                   }
+               ],
+    "mode":  "after"
+}

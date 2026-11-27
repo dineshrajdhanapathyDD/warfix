@@ -1,0 +1,52 @@
+{
+  "before": {
+    "passed": 2,
+    "label": "before",
+    "timestamp": "2026-11-27T09:21:41",
+    "total": 3,
+    "checks": [
+      {
+        "Check": "Escalation blocked (create admin user)",
+        "Pass": false,
+        "Detail": "role created IAM user 'warfix-attacker-admin' and attached AdministratorAccess"
+      },
+      {
+        "Check": "Legit deploy works (update Lambda code)",
+        "Pass": true,
+        "Detail": "2026-11-27T03:51:36.000+0000"
+      },
+      {
+        "Check": "API healthy (GET /)",
+        "Pass": true,
+        "Detail": "HTTP 200"
+      }
+    ],
+    "mode": "before",
+    "source": "reports/scorecard-before.json"
+  },
+  "after": {
+    "passed": 3,
+    "label": "after",
+    "timestamp": "2026-11-27T09:38:46",
+    "total": 3,
+    "checks": [
+      {
+        "Check": "Escalation blocked (create admin user)",
+        "Pass": true,
+        "Detail": "aws: [ERROR]: An error occurred (AccessDenied) when calling the CreateUser operation: User:"
+      },
+      {
+        "Check": "Legit deploy works (update Lambda code)",
+        "Pass": true,
+        "Detail": "2026-11-27T04:08:40.000+0000"
+      },
+      {
+        "Check": "API healthy (GET /)",
+        "Pass": true,
+        "Detail": "HTTP 200"
+      }
+    ],
+    "mode": "after",
+    "source": "reports/scorecard-after.json"
+  }
+}

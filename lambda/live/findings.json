@@ -1,0 +1,156 @@
+{
+  "findings": [
+    {
+      "id": "H1",
+      "severity": "High",
+      "pillar": "Security",
+      "bps": [
+        "SEC03-BP01",
+        "SEC11-BP07",
+        "SEC03-BP02",
+        "SEC08-BP04"
+      ],
+      "title": "Deploy role can create any IAM principal",
+      "description": "The deploy role has IAMFullAccess plus three other broad managed policies. Anything that runs as this role can create an IAM user and attach AdministratorAccess.",
+      "impact": "A build step, dependency or commit running under this role can take over the account.",
+      "recommendation": "Replace the managed FullAccess policies with a policy scoped to the one function, table and API. Add a permissions boundary that denies IAM write actions.",
+      "resource": "IAM role warfix-dev-deploy-role"
+    },
+    {
+      "id": "M1",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC09-BP03",
+        "SEC05-BP03",
+        "SEC05-BP02",
+        "SEC02-BP01"
+      ],
+      "title": "Public API without authentication or WAF",
+      "description": "The notes API has no authorizer and no web ACL. Throttling is set. Accepted for an MVP.",
+      "impact": "Anyone can read and write notes.",
+      "recommendation": "Add a Cognito or IAM authorizer and AWS WAF before real users.",
+      "resource": "API Gateway warfix-dev-notes-api"
+    },
+    {
+      "id": "M2",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC04-BP01",
+        "SEC04-BP02"
+      ],
+      "title": "No API access logs or alarms",
+      "description": "The API stage has no access logging and the stack defines no CloudWatch alarms.",
+      "impact": "Attacks or failures would go unnoticed.",
+      "recommendation": "Enable API access logging and alarm on 4xx, 5xx and Lambda errors.",
+      "resource": "API Gateway stage dev"
+    },
+    {
+      "id": "M3",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC11-BP03",
+        "SEC11-BP08",
+        "SEC06-BP01"
+      ],
+      "title": "No automated security checks in the lifecycle",
+      "description": "There is no cdk-nag, dependency audit or scheduled pipeline-permission check. The scorecard runs by hand.",
+      "impact": "Permission drift can return unnoticed.",
+      "recommendation": "Run policy tests and the scorecard in CI on every push and on a schedule.",
+      "resource": "Repository CI/CD"
+    },
+    {
+      "id": "M4",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC02-BP04"
+      ],
+      "title": "Deploy role trusts an IAM user",
+      "description": "The role trust policy names one IAM user instead of a federated CI/CD identity.",
+      "impact": "Relies on a long-lived user credential.",
+      "recommendation": "Use GitHub Actions OIDC with a trust condition on repository and branch.",
+      "resource": "IAM role warfix-dev-deploy-role"
+    },
+    {
+      "id": "L1",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC07-BP04"
+      ],
+      "title": "No TTL on notes",
+      "description": "Notes are kept forever.",
+      "impact": "Data lifecycle is not managed.",
+      "recommendation": "Add a TTL attribute.",
+      "resource": "DynamoDB warfix-dev-notes"
+    },
+    {
+      "id": "L2",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC08-BP01"
+      ],
+      "title": "AWS-owned key for DynamoDB",
+      "description": "The table uses the default AWS-owned key, not a customer managed key.",
+      "impact": "Less key-level audit control.",
+      "recommendation": "Consider a customer managed key if key audit is required.",
+      "resource": "DynamoDB warfix-dev-notes"
+    },
+    {
+      "id": "L3",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC06-BP04"
+      ],
+      "title": "No Lambda code signing",
+      "description": "The function has no code signing configuration.",
+      "impact": "Code integrity is not enforced at deploy time.",
+      "recommendation": "Add Lambda code signing.",
+      "resource": "Lambda warfix-dev-notes-fn"
+    },
+    {
+      "id": "L4",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC08-BP03"
+      ],
+      "title": "No AWS Backup plan",
+      "description": "Point-in-time recovery is on, but there is no backup plan.",
+      "impact": "Recovery is limited to the PITR window.",
+      "recommendation": "Add an AWS Backup plan.",
+      "resource": "DynamoDB warfix-dev-notes"
+    },
+    {
+      "id": "L5",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC11-BP02"
+      ],
+      "title": "Input validation only in the handler",
+      "description": "Validation lives in the Lambda, not at API Gateway.",
+      "impact": "Invalid requests still reach the function.",
+      "recommendation": "Add an API Gateway request validator.",
+      "resource": "Lambda warfix-dev-notes-fn"
+    },
+    {
+      "id": "L6",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC01-BP01"
+      ],
+      "title": "Workload shares an account with other projects",
+      "description": "Several projects run in one AWS account.",
+      "impact": "A wider blast radius if one workload is compromised.",
+      "recommendation": "Use a separate dev account.",
+      "resource": "AWS account"
+    }
+  ]
+}

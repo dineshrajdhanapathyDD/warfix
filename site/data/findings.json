@@ -1,0 +1,320 @@
+{
+  "findings": [
+    {
+      "id": "H1",
+      "severity": "High",
+      "pillar": "Security",
+      "bps": [
+        "SEC03-BP01",
+        "SEC11-BP07",
+        "SEC03-BP02",
+        "SEC08-BP04"
+      ],
+      "title": "Deploy role can create any IAM principal",
+      "description": "The deploy role has IAMFullAccess plus three other broad managed policies. Anything that runs as this role can create an IAM user and attach AdministratorAccess.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "69-79",
+          "tag": "Observed in code/IaC",
+          "note": "Four managed FullAccess policies attached to the deploy role in mode=before."
+        },
+        {
+          "file": "reports/scorecard-before.json",
+          "lines": "",
+          "tag": "Verified live",
+          "note": "The role created IAM user warfix-attacker-admin and attached AdministratorAccess. The user was deleted afterwards."
+        }
+      ],
+      "resource": "IAM role warfix-dev-deploy-role",
+      "resourceType": "IAM role",
+      "impact": "A build step, dependency or commit running under this role can take over the account.",
+      "recommendation": "Replace the managed FullAccess policies with a policy scoped to the one function, table and API. Add a permissions boundary that denies IAM write actions.",
+      "status": "Verified",
+      "remediationId": "R1"
+    },
+    {
+      "id": "M1",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC09-BP03",
+        "SEC05-BP03",
+        "SEC05-BP02",
+        "SEC02-BP01"
+      ],
+      "title": "Public API without authentication or WAF",
+      "description": "The notes API has no authorizer and no web ACL. Throttling is set. Accepted for an MVP.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "48-59",
+          "tag": "Observed in code/IaC",
+          "note": "LambdaRestApi with no authorizer; stage throttling 20 rps, burst 40."
+        }
+      ],
+      "resource": "API Gateway warfix-dev-notes-api",
+      "resourceType": "API Gateway",
+      "impact": "Anyone can read and write notes.",
+      "recommendation": "Add a Cognito or IAM authorizer and AWS WAF before real users.",
+      "status": "Open"
+    },
+    {
+      "id": "M2",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC04-BP01",
+        "SEC04-BP02"
+      ],
+      "title": "No API access logs or alarms",
+      "description": "The API stage has no access logging and the stack defines no CloudWatch alarms.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "52",
+          "tag": "Observed in code/IaC",
+          "note": "cloudWatchRole is false on purpose to avoid changing the shared account setting."
+        }
+      ],
+      "resource": "API Gateway stage dev",
+      "resourceType": "API Gateway",
+      "impact": "Attacks or failures would go unnoticed.",
+      "recommendation": "Enable API access logging and alarm on 4xx, 5xx and Lambda errors.",
+      "status": "Open"
+    },
+    {
+      "id": "M3",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC11-BP03",
+        "SEC11-BP08",
+        "SEC06-BP01"
+      ],
+      "title": "No automated security checks in the lifecycle",
+      "description": "There is no cdk-nag, dependency audit or scheduled pipeline-permission check. The scorecard runs by hand.",
+      "evidence": [
+        {
+          "file": "scripts/scorecard.ps1",
+          "lines": "",
+          "tag": "Observed in code/IaC",
+          "note": "Manual script, not scheduled."
+        }
+      ],
+      "resource": "Repository CI/CD",
+      "resourceType": "CI/CD",
+      "impact": "Permission drift can return unnoticed.",
+      "recommendation": "Run policy tests and the scorecard in CI on every push and on a schedule.",
+      "status": "Open"
+    },
+    {
+      "id": "M4",
+      "severity": "Medium",
+      "pillar": "Security",
+      "bps": [
+        "SEC02-BP04"
+      ],
+      "title": "Deploy role trusts an IAM user",
+      "description": "The role trust policy names one IAM user instead of a federated CI/CD identity.",
+      "evidence": [
+        {
+          "file": "bin/app.ts",
+          "lines": "12",
+          "tag": "Observed in code/IaC",
+          "note": "trustedUserArn is an IAM user ARN."
+        }
+      ],
+      "resource": "IAM role warfix-dev-deploy-role",
+      "resourceType": "IAM role",
+      "impact": "Relies on a long-lived user credential.",
+      "recommendation": "Use GitHub Actions OIDC with a trust condition on repository and branch.",
+      "status": "Open"
+    },
+    {
+      "id": "L1",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC07-BP04"
+      ],
+      "title": "No TTL on notes",
+      "description": "Notes are kept forever.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "23-31",
+          "tag": "Observed in code/IaC",
+          "note": "No timeToLiveAttribute."
+        }
+      ],
+      "resource": "DynamoDB warfix-dev-notes",
+      "resourceType": "DynamoDB",
+      "impact": "Data lifecycle is not managed.",
+      "recommendation": "Add a TTL attribute.",
+      "status": "Open"
+    },
+    {
+      "id": "L2",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC08-BP01"
+      ],
+      "title": "AWS-owned key for DynamoDB",
+      "description": "The table uses the default AWS-owned key, not a customer managed key.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "23-31",
+          "tag": "Observed in code/IaC",
+          "note": "No encryption override."
+        }
+      ],
+      "resource": "DynamoDB warfix-dev-notes",
+      "resourceType": "DynamoDB",
+      "impact": "Less key-level audit control.",
+      "recommendation": "Consider a customer managed key if key audit is required.",
+      "status": "Open"
+    },
+    {
+      "id": "L3",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC06-BP04"
+      ],
+      "title": "No Lambda code signing",
+      "description": "The function has no code signing configuration.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "32-46",
+          "tag": "Observed in code/IaC",
+          "note": "No CodeSigningConfig."
+        }
+      ],
+      "resource": "Lambda warfix-dev-notes-fn",
+      "resourceType": "Lambda",
+      "impact": "Code integrity is not enforced at deploy time.",
+      "recommendation": "Add Lambda code signing.",
+      "status": "Open"
+    },
+    {
+      "id": "L4",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC08-BP03"
+      ],
+      "title": "No AWS Backup plan",
+      "description": "Point-in-time recovery is on, but there is no backup plan.",
+      "evidence": [
+        {
+          "file": "lib/warfix-stack.ts",
+          "lines": "28",
+          "tag": "Observed in code/IaC",
+          "note": "PITR enabled."
+        }
+      ],
+      "resource": "DynamoDB warfix-dev-notes",
+      "resourceType": "DynamoDB",
+      "impact": "Recovery is limited to the PITR window.",
+      "recommendation": "Add an AWS Backup plan.",
+      "status": "Open"
+    },
+    {
+      "id": "L5",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC11-BP02"
+      ],
+      "title": "Input validation only in the handler",
+      "description": "Validation lives in the Lambda, not at API Gateway.",
+      "evidence": [
+        {
+          "file": "lambda/handler.js",
+          "lines": "20-27",
+          "tag": "Observed in code/IaC",
+          "note": "Text length and JSON checks."
+        }
+      ],
+      "resource": "Lambda warfix-dev-notes-fn",
+      "resourceType": "Lambda",
+      "impact": "Invalid requests still reach the function.",
+      "recommendation": "Add an API Gateway request validator.",
+      "status": "Open"
+    },
+    {
+      "id": "L6",
+      "severity": "Low",
+      "pillar": "Security",
+      "bps": [
+        "SEC01-BP01"
+      ],
+      "title": "Workload shares an account with other projects",
+      "description": "Several projects run in one AWS account.",
+      "evidence": [
+        {
+          "file": "bin/app.ts",
+          "lines": "12",
+          "tag": "User stated",
+          "note": "Account is shared."
+        }
+      ],
+      "resource": "AWS account",
+      "resourceType": "Account",
+      "impact": "A wider blast radius if one workload is compromised.",
+      "recommendation": "Use a separate dev account.",
+      "status": "Open"
+    }
+  ],
+  "remediations": [
+    {
+      "id": "R1",
+      "findingId": "H1",
+      "title": "Least-privilege deploy role with a permissions boundary",
+      "stages": [
+        {
+          "stage": "Finding",
+          "state": "done",
+          "detail": "H1 from the Security pillar review (reports/wa-review-before.md)."
+        },
+        {
+          "stage": "Recommendation",
+          "state": "done",
+          "detail": "Replace four FullAccess managed policies with a scoped policy, add a permissions boundary that denies IAM writes."
+        },
+        {
+          "stage": "Implementation",
+          "state": "done",
+          "detail": "One CDK change shown with cdk diff, then deployed after human approval."
+        },
+        {
+          "stage": "Validation",
+          "state": "done",
+          "detail": "Same scorecard script run before and after."
+        },
+        {
+          "stage": "Verified",
+          "state": "done",
+          "detail": "Escalation attempt returned AccessDenied; legitimate Lambda code update still works."
+        }
+      ],
+      "filesChanged": [
+        "lib/warfix-stack.ts",
+        "scripts/scorecard.ps1"
+      ],
+      "artifacts": [
+        "cdk-diff-after.txt",
+        "reports/scorecard-before.json",
+        "reports/scorecard-after.json",
+        "reports/wa-review-after.md"
+      ],
+      "approval": "Human approved the cdk diff before deploy.",
+      "whyItWorks": "The role no longer has any IAM write action in its policy, and the permissions boundary denies them even if a broader policy is attached later.",
+      "legitDeployPreserved": "The role can still call lambda:UpdateFunctionCode on the one function. The scorecard verified a real code update after the fix."
+    }
+  ]
+}

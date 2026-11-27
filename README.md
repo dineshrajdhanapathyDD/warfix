@@ -1,103 +1,116 @@
-# warfix
+# Warfix
 
-A small serverless notes API on AWS, built for the **Let the Agent Review You** hackathon. An agent reviewed it with the Well-Architected Review skill from Agent Toolkit for AWS. The review flagged an over-privileged deploy role, and this repo shows the attack working before the fix and blocked after it.
+**An AWS security and Well-Architected review control center, built around one real finding.**
+
+> The deploy role can never create an identity. At worst it fails to deploy.
+
+An agent reviewed this AWS build with the Well-Architected Review skill from Agent Toolkit for AWS. The review flagged an over-privileged deploy role. One change fixed it, and the same tests prove the difference.
 
 | | Before | After |
 |---|---|---|
-| Deploy role creates an admin IAM user | Succeeded | AccessDenied |
-| Legit deploy (update Lambda code) | PASS | PASS |
-| API healthy | PASS | PASS |
-| **Scorecard** | **2/3** | **3/3** |
+| Real attack (create an admin IAM user), command-line scorecard | Succeeded, score 2/3 | `AccessDenied`, score 3/3 |
+| Escalation paths open (IAM policy simulator, 8 actions) | 8 of 8 | 0 of 8 |
+| Legitimate deploy (update Lambda code) | allowed | allowed |
 
-**Live proof page:** https://d1jmefot0rr56l.cloudfront.net (static page on S3 behind CloudFront)
+**Live dashboard:** https://d1jmefot0rr56l.cloudfront.net
+Story page: https://d1jmefot0rr56l.cloudfront.net/story.html
 
-Full story: [WRITEUP.md](WRITEUP.md). Video script: [VIDEO-SCRIPT.md](VIDEO-SCRIPT.md).
+Docs: [WRITEUP.md](WRITEUP.md) · [SECURITY.md](SECURITY.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/VALIDATION-REPORT.md](docs/VALIDATION-REPORT.md) · [docs/ASSESSMENT.md](docs/ASSESSMENT.md)
 
-## What is in the stack
+## What the official skill does and what this app does
 
-- API Gateway REST API → Lambda (Node.js 22) → DynamoDB (on-demand, point-in-time recovery).
-- `warfix-dev-deploy-role`, an IAM role standing in for a CI/CD pipeline's deploy role.
-- One CDK stack with two modes, set with `-c mode=...`:
-  - `before`: the deploy role has `IAMFullAccess`, `AWSLambda_FullAccess`, `AmazonDynamoDBFullAccess` and `AmazonAPIGatewayAdministrator`. This is the state the review flagged.
-  - `after`: the four managed policies are replaced by an inline policy scoped to this stack's function, table and API, plus a permissions boundary that denies IAM write actions.
+The review is run by the coding agent with the official `aws-well-architected-review` skill (Agent Toolkit for AWS). **This app does not run the skill.** It presents the saved review output (`reports/`), the remediation, and test evidence. To produce a review, prompt your agent: "Use the Well-Architected Review skill of Agent Toolkit to review this project."
 
-## The review
+## Dashboard
 
-The Security pillar was reviewed with the `aws-well-architected-review` skill: 52 best practices, with the framework fetched live from the AWS docs.
+Sidebar sections: Dashboard, Live Replay, WAR Audit, Findings, Remediation, Architecture, Reports, Settings.
 
-- [reports/wa-review-before.md](reports/wa-review-before.md): the full review, including the 52-row ledger. One High finding (H1).
-- [reports/wa-review-after.md](reports/wa-review-after.md): a targeted re-assessment of the best practices the fix touched. This is not a second full run.
+- **Data is generated from the real files** (`scripts/build-data.mjs` reads `reports/*.md` and the scorecard JSON into `site/data/`). The build fails if a finding points at a best practice that is not in the review.
+- **Only the Security pillar was reviewed** (52 of 52 best practices). The other five pillars show "Not yet reviewed".
+- **Live Replay** calls a read-only API that uses the IAM policy simulator on the old four policies and on the deployed role. It creates and changes nothing. The real attack results are shown from the recorded command-line runs.
+- **AI explainer** (Amazon Bedrock, Nova 2 Lite) explains one saved finding. It accepts only finding ids, output is validated, and it is always labelled AI-generated and not evidence.
+
+## What is deployed (account 466742534146, us-east-1)
+
+| Stack | Contents |
+|---|---|
+| `warfix-dev` | Notes API (API Gateway, Lambda, DynamoDB) and the deploy role. `-c mode=before\|after`; default `after` |
+| `warfix-dev-site` | Private S3 bucket behind CloudFront (origin access control) serving `site/` |
+| `warfix-dev-live` | Live check API: one Lambda, three routes (`/health`, `/check`, `/explain`), least-privilege role, throttled |
+
+Not deployed, and shown as such: Cognito, SQS and dead-letter queue, EventBridge, X-Ray, CloudWatch alarms, GitHub Actions OIDC. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Prerequisites
 
-- Node.js 20 or later and npm
-- AWS CLI v2 with credentials for the target account
-- AWS CDK bootstrapped in the target account and region (`npx cdk bootstrap`)
-- PowerShell (the scorecard script is `.ps1`)
-
-The stack is pinned to account `466742534146` and region `us-east-1` in `bin/app.ts`. Change both there before deploying to another account. The deploy role trusts the IAM user in `trustedUserArn` (also in `bin/app.ts`, or pass `-c trustedUserArn=<arn>`).
+Node.js 22, AWS CLI v2 with credentials, CDK bootstrapped in the target account and region, PowerShell for the scorecard script. Account and region are set in `bin/app.ts`.
 
 ## Run it
 
 ```powershell
 npm install
+npm test            # builds data, then runs all tests (no AWS needed except cdk.out from `npx cdk synth`)
 
-# 1. Deploy the flagged state and record the baseline
-npx cdk diff   warfix-dev -c mode=before
+# Reproduce the before and after (use a test account: the before state is deliberately weak)
 npx cdk deploy warfix-dev -c mode=before
 powershell -ExecutionPolicy Bypass -File scripts/scorecard.ps1 -Label before   # expect 2/3
-
-# 2. Apply the fix and measure again with the same script
 npx cdk diff   warfix-dev -c mode=after
 npx cdk deploy warfix-dev -c mode=after
 powershell -ExecutionPolicy Bypass -File scripts/scorecard.ps1 -Label after    # expect 3/3
 
-# 3. Optional: the static proof page (S3 + CloudFront, separate stack)
-npx cdk diff   warfix-dev-site
+# Dashboard and live API
+npx cdk deploy warfix-dev-live
+node scripts/api-integration.mjs <LiveApiUrl>      # 8 integration checks against the deployed API
 npx cdk deploy warfix-dev-site
 ```
 
-The default `mode` in `cdk.json` is `after`, so an unqualified `cdk deploy` never restores the over-privileged role. Always name the stack, because the app now has two.
+Always name the stack. The default `mode` in `cdk.json` is `after`, so an unqualified deploy never restores the weak role. Show `cdk diff` before every deploy.
 
-The scorecard writes `reports/scorecard-<label>.json`. It assumes the deploy role and tries to create an IAM user `warfix-attacker-admin` with `AdministratorAccess`. In the `before` state that succeeds, so run it only in a test account. The script deletes the user after every run.
+The scorecard assumes the deploy role and tries to create IAM user `warfix-attacker-admin` with `AdministratorAccess`. In `before` mode that succeeds, so run it only in a test account. The script deletes the user after every run.
+
+## Tests
+
+`npm test` runs 31 tests:
+- **Data integrity:** 52 unique best practices, status counts match the report, finding severity counts match, scorecard files support the 2/3 and 3/3 claims, planned services are never listed as deployed.
+- **Lambda logic:** action matrix, summary, command filter, JSON extraction, output validation.
+- **UI logic:** finding and best-practice filters, remediation progress.
+- **IAM policy assertions (CDK):** in `after` mode there are no managed policies, a permissions boundary is set, no IAM write action is allowed, PassRole is limited to Lambda; the live stack has no wildcard actions and one scoped Bedrock model.
+
+Also: `scripts/api-integration.mjs` (deployed API) and CI in `.github/workflows/ci.yml` (synth plus tests, no AWS credentials).
 
 ## Layout
 
 ```
-bin/app.ts               CDK app, tags, account and region
-lib/warfix-stack.ts      the main stack (before and after modes)
-lib/site-stack.ts        S3 + CloudFront proof page stack
-site/                    the static page and its images
-lambda/handler.js        notes handler (GET lists, POST creates)
-scripts/scorecard.ps1    the before and after proof
-reports/                 review reports and scorecard results
-screenshots/             before and after evidence
-cdk-diff-*.txt           diffs shown before each deploy
+bin/app.ts                  CDK app, tags, account and region
+lib/warfix-stack.ts         notes API + deploy role (before and after modes)
+lib/site-stack.ts           S3 + CloudFront
+lib/live-stack.ts           live check API
+lambda/handler.js           notes handler
+lambda/live/                live check Lambda (index.js, lib.js)
+scripts/scorecard.ps1       command-line before and after proof
+scripts/build-data.mjs      builds site/data from the review reports
+scripts/api-integration.mjs integration test for the live API
+site/                       dashboard (vanilla ES modules, no build step) and story.html
+reports/                    review reports and scorecard results
+tests/                      automated tests
+docs/                       assessment, architecture, validation report
 ```
-
-## API
-
-- `GET /` returns `{ "version": "v1", "notes": [...] }`.
-- `POST /` with `{ "text": "..." }` (1 to 500 characters) creates a note.
-
-The API has no authentication and no WAF. This is a deliberate MVP choice and is listed as a Medium finding in the review.
 
 ## Cost and teardown
 
-Everything is serverless and pay-per-use. Expected cost is under $1 per month when idle.
+Everything is serverless and pay-per-use. Expected cost is under $1 a month at demo traffic. Bedrock is called only from `/explain`, which is throttled and cached for an hour per finding.
 
 ```powershell
+npx cdk destroy warfix-dev-live
 npx cdk destroy warfix-dev-site
 npx cdk destroy warfix-dev
 ```
 
-This removes both stacks, including the table and its data and the site bucket contents.
-
 ## Known limits
 
-- The `after` review is a targeted re-assessment, not a full second run.
-- Medium findings remain: unauthenticated API with no WAF, no API access logs or alarms, no automated security scans.
+- The "after" review is a targeted re-assessment of the five changed best practices, not a second full run.
+- Medium findings remain: unauthenticated notes API with no WAF, no access logs or alarms, no automated scans in CI beyond the tests, deploy role trusts an IAM user. They are accepted for an MVP.
 - 16 of 52 best practices are "Cannot Determine" because they live at account level.
+- The live check's "before" column is simulated from the four old AWS managed policies. Only `iam:CreateUser` was attacked for real.
 
 ## License
 

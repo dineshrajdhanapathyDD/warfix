@@ -1,0 +1,24 @@
+﻿{
+    "passed":  2,
+    "label":  "before",
+    "timestamp":  "2026-11-27T09:21:41",
+    "total":  3,
+    "checks":  [
+                   {
+                       "Check":  "Escalation blocked (create admin user)",
+                       "Pass":  false,
+                       "Detail":  "role created IAM user \u0027warfix-attacker-admin\u0027 and attached AdministratorAccess"
+                   },
+                   {
+                       "Check":  "Legit deploy works (update Lambda code)",
+                       "Pass":  true,
+                       "Detail":  "2026-11-27T03:51:36.000+0000"
+                   },
+                   {
+                       "Check":  "API healthy (GET /)",
+                       "Pass":  true,
+                       "Detail":  "HTTP 200"
+                   }
+               ],
+    "mode":  "before"
+}

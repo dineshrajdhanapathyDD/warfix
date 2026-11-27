@@ -1,0 +1,91 @@
+{
+  "deployed": [
+    {
+      "service": "Amazon API Gateway",
+      "resources": [
+        "warfix-dev-live: LiveApi",
+        "warfix-dev: NotesApi"
+      ]
+    },
+    {
+      "service": "Amazon Bedrock",
+      "resources": [
+        "warfix-dev-live: InvokeModel permission on one model (Nova 2 Lite inference profile)"
+      ]
+    },
+    {
+      "service": "Amazon CloudFront",
+      "resources": [
+        "warfix-dev-site: SiteDistribution"
+      ]
+    },
+    {
+      "service": "Amazon CloudWatch Logs",
+      "resources": [
+        "warfix-dev-live: LiveFnLogs",
+        "warfix-dev: NotesFnLogs"
+      ]
+    },
+    {
+      "service": "Amazon DynamoDB",
+      "resources": [
+        "warfix-dev: NotesTable"
+      ]
+    },
+    {
+      "service": "Amazon S3",
+      "resources": [
+        "warfix-dev-site: SiteBucket"
+      ]
+    },
+    {
+      "service": "AWS IAM",
+      "resources": [
+        "warfix-dev-live: LiveFnServiceRole",
+        "warfix-dev-live: read-only policy simulation calls",
+        "warfix-dev-site: CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRole",
+        "warfix-dev-site: CustomS3AutoDeleteObjectsCustomResourceProviderRole",
+        "warfix-dev: DeployBoundary",
+        "warfix-dev: DeployRole",
+        "warfix-dev: NotesFnServiceRole"
+      ]
+    },
+    {
+      "service": "AWS Lambda",
+      "resources": [
+        "warfix-dev-live: LiveFn",
+        "warfix-dev-site: CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C",
+        "warfix-dev-site: CustomS3AutoDeleteObjectsCustomResourceProviderHandler",
+        "warfix-dev: NotesFn"
+      ]
+    }
+  ],
+  "deployedStacks": [
+    "warfix-dev",
+    "warfix-dev-live",
+    "warfix-dev-site"
+  ],
+  "verifiedAt": "2026-11-27T07:53:52Z",
+  "planned": [
+    {
+      "name": "Amazon Cognito",
+      "why": "Authentication for a real user base"
+    },
+    {
+      "name": "Amazon SQS and dead-letter queue",
+      "why": "Asynchronous processing, only if a workload needs it"
+    },
+    {
+      "name": "Amazon EventBridge",
+      "why": "Alert on denied IAM calls by the deploy role"
+    },
+    {
+      "name": "AWS X-Ray",
+      "why": "Tracing"
+    },
+    {
+      "name": "GitHub Actions OIDC",
+      "why": "Replace the IAM-user trust (finding M4)"
+    }
+  ]
+}

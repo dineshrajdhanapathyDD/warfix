@@ -1,0 +1,55 @@
+# warfix: the review found a way to take over my account, so I closed it
+
+## What I built
+A small notes API on AWS: API Gateway (REST) → Lambda (Node.js 22) → DynamoDB, defined in CDK TypeScript in us-east-1. Next to it is an IAM role, `warfix-dev-deploy-role`, that stands in for a CI/CD pipeline's deploy role. It is the kind of role most quick pipelines start with: one managed FullAccess policy per service it touches.
+
+## The recommendation the skill surfaced
+I ran the `aws-well-architected-review` skill from Agent Toolkit (Security pillar, 52 best practices, framework fetched live from the AWS docs). The only High finding was H1:
+
+- `lib/warfix-stack.ts:69-79` attached `IAMFullAccess`, `AWSLambda_FullAccess`, `AmazonDynamoDBFullAccess` and `AmazonAPIGatewayAdministrator` to the deploy role.
+- Best practices hit: SEC03-BP01 (least privilege), SEC03-BP02 (scalable permissions management), SEC08-BP04, SEC11-BP07 (deploy programmatically).
+- Why it matters: anything that runs under that role, such as a build step, a dependency or a commit, can create an admin principal.
+
+## Why I chose it
+It was the only High, it is a real and common mistake, and it can be measured. Most review findings are "add X". This one can be attacked, so I could prove it before and after instead of claiming it.
+
+## How I proved it
+Before running the review I wrote `scripts/scorecard.ps1`. It assumes the deploy role and runs three checks:
+1. Try to create an IAM user and attach `AdministratorAccess` (must be denied).
+2. Update the Lambda's code, as a real deploy would (must still work).
+3. Call the API (must be healthy).
+
+| | Before | After |
+|---|---|---|
+| Escalation | **Succeeded**: role created `warfix-attacker-admin` with `AdministratorAccess` | **AccessDenied** on `CreateUser` |
+| Legit deploy | PASS | PASS |
+| API healthy | PASS | PASS |
+| Score | **2/3** | **3/3** |
+
+The attacker user is deleted after every run. The same script ran unchanged both times. Screenshots are in `screenshots/`.
+
+## What I changed
+One CDK change, shown with `cdk diff` before deploying. It touched only the deploy role:
+1. **Removed** the four managed FullAccess policies.
+2. **Added** an inline policy limited to this stack: update one Lambda function, describe one table, read one API, and `iam:PassRole` only for the function's role and only to Lambda.
+3. **Added** a permissions boundary that allows only Lambda, DynamoDB read and API Gateway read actions, and explicitly denies IAM write actions. Even if someone attaches a broad policy later, the role still cannot create identities.
+
+The Lambda, table and API were not modified.
+
+## Result
+Re-assessing the affected best practices: Implemented went from 5 to 9, the High finding went to zero, and Security maturity went from 3/5 to 4/5. The delta is in `reports/wa-review-after.md`.
+
+## Honest limits
+- The "after" review is a targeted re-assessment of the changed best practices, not a second full 52-row run.
+- The Medium findings remain: the API is unauthenticated and has no WAF, there are no access logs or alarms, and there are no automated scans. They are accepted for an MVP.
+- 16 best practices are "Cannot Determine" because they live at account level and are not visible in one repo.
+- The Nov 16, 2026 framework update removed the "Appendix" node the skill's procedure expects. I discovered the pillars as the children of "Cloud Workloads" instead, and recorded that in the report.
+
+## Files
+- `lib/warfix-stack.ts`: the stack (`-c mode=before` and `-c mode=after`)
+- `scripts/scorecard.ps1`: the before and after proof
+- `reports/`: review report, delta review, and both scorecard JSON files
+- `screenshots/`: before and after evidence
+- `cdk-diff-before.txt`, `cdk-diff-after.txt`: the diffs shown before each deploy
+
+Teardown: `npx cdk destroy`. Cost is under $1 per month, since everything is serverless and idle.

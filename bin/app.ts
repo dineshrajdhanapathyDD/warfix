@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import { WarfixStack } from "../lib/warfix-stack";
 import { SiteStack } from "../lib/site-stack";
+import { LiveStack } from "../lib/live-stack";
 
 const app = new cdk.App();
 const mode = app.node.tryGetContext("mode") ?? "before";
@@ -16,6 +17,13 @@ new WarfixStack(app, "warfix-dev", {
 
 new SiteStack(app, "warfix-dev-site", {
   env: { account: "466742534146", region: "us-east-1" },
+});
+
+new LiveStack(app, "warfix-dev-live", {
+  env: { account: "466742534146", region: "us-east-1" },
+  siteOrigin: app.node.tryGetContext("siteOrigin") ?? "https://d1jmefot0rr56l.cloudfront.net",
+  notesApiUrl: app.node.tryGetContext("notesApiUrl") ?? "https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/",
+  modelId: app.node.tryGetContext("modelId") ?? "us.amazon.nova-2-lite-v1:0",
 });
 
 cdk.Tags.of(app).add("Project", "warfix");

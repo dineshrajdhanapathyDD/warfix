@@ -39,6 +39,16 @@ The Lambda, table and API were not modified.
 ## Result
 Re-assessing the affected best practices: Implemented went from 5 to 9, the High finding went to zero, and Security maturity went from 3/5 to 4/5. The delta is in `reports/wa-review-after.md`.
 
+## The dashboard
+
+The proof is now an interactive control center at https://d1jmefot0rr56l.cloudfront.net (see [README.md](README.md) and [docs/VALIDATION-REPORT.md](docs/VALIDATION-REPORT.md)):
+
+- **Data from the real files.** A build script turns the saved review reports and scorecard JSON into the dashboard's data, and fails if a finding references a best practice that is not in the review.
+- **Live policy check.** A read-only API uses the IAM policy simulator on the old four policies and on the deployed role: **8 of 8 escalation paths open before, 0 of 8 after**, with the legitimate deploy allowed in both. It creates nothing in the account.
+- **AI explainer.** Amazon Bedrock (Nova 2 Lite) explains one saved finding. Output is validated, labelled AI-generated, and never treated as evidence.
+- **Tests.** 31 automated tests (data integrity, Lambda logic, UI logic, IAM policy assertions in CDK) plus 8 integration checks against the deployed API.
+- The official skill still performs the review. The dashboard only presents its saved output.
+
 ## Honest limits
 - The "after" review is a targeted re-assessment of the changed best practices, not a second full 52-row run.
 - The Medium findings remain: the API is unauthenticated and has no WAF, there are no access logs or alarms, and there are no automated scans. They are accepted for an MVP.

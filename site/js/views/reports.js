@@ -1,0 +1,32 @@
+import { h } from "../lib/dom.js";
+import { notice, pageHead } from "../lib/ui.js";
+
+const FILES = [
+  ["wa-review-before.md", "Security pillar review before the fix (52 of 52 best practices), written by the coding agent with the official skill."],
+  ["wa-review-after.md", "Targeted re-assessment of the five best practices the fix touched."],
+  ["scorecard-before.json", "Command-line security test result before the fix (2 of 3)."],
+  ["scorecard-after.json", "Same test after the fix (3 of 3)."],
+  ["cdk-diff-before.txt", "CDK diff shown before the first deploy."],
+  ["cdk-diff-after.txt", "CDK diff shown before the fix was deployed."],
+  ["WRITEUP.md", "Hackathon write-up."],
+];
+
+export function reports(ctx) {
+  return h(
+    "div",
+    {},
+    ...pageHead("Reports", "Review artifacts and test evidence as saved files."),
+    notice("To produce a new review, run the skill in your coding agent: “Use the Well-Architected Review skill of Agent Toolkit to review this project.” This site does not run it."),
+    h(
+      "div",
+      { class: "card mt scroll" },
+      h(
+        "table",
+        {},
+        h("thead", {}, h("tr", {}, ["File", "What it is"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, FILES.map(([f, d]) => h("tr", {}, h("td", {}, h("a", { href: `artifacts/${f}` }, f)), h("td", {}, d))))
+      )
+    ),
+    h("p", { class: "dim" }, h("a", { href: ctx.config.repoUrl }, "Repository"), ctx.config.videoUrl ? [" · ", h("a", { href: ctx.config.videoUrl }, "Video")] : " · Video: coming soon")
+  );
+}

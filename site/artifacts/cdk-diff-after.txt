@@ -1,0 +1,69 @@
+npm notice run warfix@1.0.0 npx
+npm notice run cdk diff -c mode=after
+npm notice run warfix@1.0.0 npx
+npm notice run ts-node --prefer-ts-exts bin/app.ts
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+start: Building warfix-dev Template
+success: Built warfix-dev Template
+start: Publishing warfix-dev Template (466742534146-us-east-1-ef6aeb73)
+success: Published warfix-dev Template (466742534146-us-east-1-ef6aeb73)
+Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
+
+Stack warfix-dev (aws://466742534146/us-east-1)
+IAM Statement Changes
+┌───┬────────────────────────────────────────────────────────────────────────────┬────────┬────────────────────────────────────┬───────────────────┬─────────────────────────────────────────────────┐
+│   │ Resource                                                                   │ Effect │ Action                             │ Principal         │ Condition                                       │
+├───┼────────────────────────────────────────────────────────────────────────────┼────────┼────────────────────────────────────┼───────────────────┼─────────────────────────────────────────────────┤
+│ + │ ${NotesFn.Arn}                                                             │ Allow  │ lambda:GetFunction                 │ AWS:${DeployRole} │                                                 │
+│   │                                                                            │        │ lambda:GetFunctionConfiguration    │                   │                                                 │
+│   │                                                                            │        │ lambda:PublishVersion              │                   │                                                 │
+│   │                                                                            │        │ lambda:UpdateFunctionCode          │                   │                                                 │
+│   │                                                                            │        │ lambda:UpdateFunctionConfiguration │                   │                                                 │
+├───┼────────────────────────────────────────────────────────────────────────────┼────────┼────────────────────────────────────┼───────────────────┼─────────────────────────────────────────────────┤
+│ + │ ${NotesFn/ServiceRole.Arn}                                                 │ Allow  │ iam:PassRole                       │ AWS:${DeployRole} │ "StringEquals": {                               │
+│   │                                                                            │        │                                    │                   │   "iam:PassedToService": "lambda.amazonaws.com" │
+│   │                                                                            │        │                                    │                   │ }                                               │
+├───┼────────────────────────────────────────────────────────────────────────────┼────────┼────────────────────────────────────┼───────────────────┼─────────────────────────────────────────────────┤
+│ + │ ${NotesTable.Arn}                                                          │ Allow  │ dynamodb:DescribeTable             │ AWS:${DeployRole} │                                                 │
+├───┼────────────────────────────────────────────────────────────────────────────┼────────┼────────────────────────────────────┼───────────────────┼─────────────────────────────────────────────────┤
+│ + │ arn:${AWS::Partition}:apigateway:us-east-1::/restapis/${NotesApi2FFCBC92}* │ Allow  │ apigateway:GET                     │ AWS:${DeployRole} │                                                 │
+└───┴────────────────────────────────────────────────────────────────────────────┴────────┴────────────────────────────────────┴───────────────────┴─────────────────────────────────────────────────┘
+IAM Policy Changes
+┌───┬───────────────┬───────────────────────────────────────────────────────┐
+│   │ Resource      │ Managed Policy ARN                                    │
+├───┼───────────────┼───────────────────────────────────────────────────────┤
+│ - │ ${DeployRole} │ arn:aws:iam::aws:policy/IAMFullAccess                 │
+│ - │ ${DeployRole} │ arn:aws:iam::aws:policy/AWSLambda_FullAccess          │
+│ - │ ${DeployRole} │ arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess      │
+│ - │ ${DeployRole} │ arn:aws:iam::aws:policy/AmazonAPIGatewayAdministrator │
+└───┴───────────────┴───────────────────────────────────────────────────────┘
+(NOTE: There may be security-related changes not in this list. See https://github.com/aws/aws-cdk/issues/1299)
+
+Resources
+[+] AWS::IAM::Policy DeployRole/DefaultPolicy DeployRoleDefaultPolicyDC930F96
+[+] AWS::IAM::ManagedPolicy DeployBoundary DeployBoundary8F5FF9AE
+[~] AWS::IAM::Role DeployRole DeployRole885297C3
+ ├─ [~] Description
+ │   ├─ [-] warfix deploy role (before)
+ │   └─ [+] warfix deploy role (after)
+ ├─ [-] ManagedPolicyArns
+ │   └─ ["arn:aws:iam::aws:policy/IAMFullAccess","arn:aws:iam::aws:policy/AWSLambda_FullAccess","arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess","arn:aws:iam::aws:policy/AmazonAPIGatewayAdministrator"]
+ └─ [+] PermissionsBoundary
+     └─ {"Ref":"DeployBoundary8F5FF9AE"}
+
+Outputs
+[~] Output Mode Mode: {"Value":"before"} to {"Value":"after"}
+
+
+
+✨  Number of stacks with differences: 1
+
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

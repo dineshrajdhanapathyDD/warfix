@@ -5,9 +5,14 @@
   "description": "Let the Agent Review You: close a privilege-escalation path in a deploy role, proven before and after.",
   "scripts": {
     "build": "tsc",
-    "synth": "cdk synth"
+    "synth": "cdk synth",
+    "data": "node scripts/build-data.mjs",
+    "test:data": "node --test tests/data.test.mjs",
+    "test": "node scripts/build-data.mjs && node --require ts-node/register --test tests/*.test.*"
   },
   "devDependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1178.0",
+    "@aws-sdk/client-iam": "^3.1178.0",
     "@types/node": "^22.0.0",
     "aws-cdk": "^2.1100.0",
     "ts-node": "^10.9.2",
@@ -18,3 +23,4 @@
     "constructs": "^10.4.0"
   }
 }
+

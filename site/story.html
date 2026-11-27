@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>warfix: the review found it, a test proved it, the fix closed it</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --text:#c9d1d9; --dim:#8b949e; --red:#f85149; --green:#3fb950; --blue:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 6px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 12px; color: var(--blue); }
+  p.lead { color: var(--dim); margin: 0 0 24px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .big { font-size: 2.6rem; font-weight: 700; margin: 4px 0; }
+  .red { color: var(--red); } .green { color: var(--green); }
+  .label { color: var(--dim); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+  img { max-width:100%; border-radius:8px; border:1px solid var(--line); display:block; }
+  figcaption { color: var(--dim); font-size:.9rem; margin-top:8px; }
+  figure { margin:0; }
+  table { border-collapse: collapse; width:100%; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color: var(--dim); font-weight:600; }
+  code, pre { font-family: Consolas, ui-monospace, monospace; }
+  pre { background:#010409; border:1px solid var(--line); border-radius:8px; padding:12px; overflow:auto; font-size:.9rem; }
+  a { color: var(--blue); }
+  .links a { margin-right: 16px; }
+  footer { color: var(--dim); font-size:.85rem; margin-top:48px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>warfix</h1>
+  <p class="lead">An agent reviewed my AWS build with the Well-Architected Review skill from Agent Toolkit. It found a way to take over the account. A test proved it. One change closed it.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Before</div>
+      <div class="big red">2 / 3</div>
+      <div>Deploy role created an admin IAM user and attached <code>AdministratorAccess</code>.</div>
+    </div>
+    <div class="card">
+      <div class="label">After</div>
+      <div class="big green">3 / 3</div>
+      <div>Same test, unchanged. <code>CreateUser</code> now returns <code>AccessDenied</code>. Deploys still work.</div>
+    </div>
+  </div>
+
+  <h2>The finding</h2>
+  <div class="card">
+    <p>The Security pillar review (52 best practices, framework fetched live from the AWS docs) gave one High finding, <strong>H1</strong>, mapped to SEC03-BP01, SEC03-BP02, SEC08-BP04 and SEC11-BP07.</p>
+    <p>The deploy role had four broad managed policies:</p>
+<pre>IAMFullAccess
+AWSLambda_FullAccess
+AmazonDynamoDBFullAccess
+AmazonAPIGatewayAdministrator</pre>
+    <p>Anything that runs as this role, such as a build step, a dependency or a commit, can create an admin principal.</p>
+  </div>
+
+  <h2>Before: the attack works</h2>
+  <figure>
+    <img src="img/02-before-scorecard-escalation-succeeds.png" alt="Scorecard before the fix: escalation succeeded, score 2 of 3">
+    <figcaption>Live IAM listing of the deploy role and the scorecard result before the fix.</figcaption>
+  </figure>
+
+  <h2>The change</h2>
+  <div class="card">
+    <table>
+      <tr><th>Removed</th><th>Added</th></tr>
+      <tr>
+        <td>The four managed FullAccess policies</td>
+        <td>An inline policy limited to one Lambda function, one table and one API, with <code>iam:PassRole</code> only for the function role and only to Lambda</td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>A permissions boundary that denies IAM write actions, so a broad policy added later still cannot create identities</td>
+      </tr>
+    </table>
+    <p>The function, table and API were not modified.</p>
+  </div>
+
+  <h2>After: the attack is blocked</h2>
+  <figure>
+    <img src="img/03-after-scorecard-escalation-denied.png" alt="Scorecard after the fix: escalation denied, score 3 of 3">
+    <figcaption>The same script ran both times. The role now has no managed policies, one scoped inline policy and a permissions boundary.</figcaption>
+  </figure>
+
+  <h2>The app itself</h2>
+  <div class="grid">
+    <figure>
+      <img src="img/01-before-api-live.png" alt="API response before the fix">
+      <figcaption>API before the fix.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/04-after-api-still-live.png" alt="API response after the fix">
+      <figcaption>API after the fix: nothing broke.</figcaption>
+    </figure>
+  </div>
+  <p>Live API (demo data, may be reset): <a href="https://0tknschy1k.execute-api.us-east-1.amazonaws.com/dev/">GET /dev/</a></p>
+
+  <h2>Result</h2>
+  <div class="card">
+    <table>
+      <tr><th>Measure</th><th>Before</th><th>After</th></tr>
+      <tr><td>Escalation attempt</td><td class="red">Succeeded</td><td class="green">AccessDenied</td></tr>
+      <tr><td>Legit deploy (update Lambda code)</td><td>PASS</td><td>PASS</td></tr>
+      <tr><td>API healthy</td><td>PASS</td><td>PASS</td></tr>
+      <tr><td>High findings</td><td class="red">1</td><td class="green">0</td></tr>
+      <tr><td>Security best practices Implemented</td><td>5</td><td>9</td></tr>
+    </table>
+  </div>
+
+  <h2>Honest limits</h2>
+  <ul>
+    <li>The "after" review is a targeted re-assessment of the changed best practices, not a second full 52-row run.</li>
+    <li>Medium findings remain: the API is unauthenticated with no WAF, there are no access logs or alarms, and there are no automated scans. These are accepted for an MVP.</li>
+    <li>16 of 52 best practices are "Cannot Determine" because they live at account level.</li>
+  </ul>
+
+  <p class="links">
+    <strong>More:</strong>
+    <a href="https://github.com/dineshrajdhanapathyDD/warfix">Repository</a>
+    <span style="color:var(--dim)">Video: coming soon</span>
+  </p>
+
+  <footer>Built for the Let the Agent Review You hackathon. Static page served from S3 through CloudFront.</footer>
+</main>
+</body>
+</html>

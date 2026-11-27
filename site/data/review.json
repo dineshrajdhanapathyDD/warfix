@@ -1,0 +1,176 @@
+{
+  "generatedFrom": [
+    "reports/wa-review-before.md",
+    "reports/wa-review-after.md"
+  ],
+  "skill": "aws-well-architected-review (Agent Toolkit for AWS)",
+  "note": "The review was run by the coding agent with the official skill. This dashboard only presents its saved output.",
+  "pillars": [
+    {
+      "id": "operational-excellence",
+      "name": "Operational Excellence",
+      "prefix": "OPS",
+      "reviewed": false,
+      "bpCount": null,
+      "questionCount": null
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "prefix": "SEC",
+      "reviewed": true,
+      "bpCount": 52,
+      "questionCount": 11
+    },
+    {
+      "id": "reliability",
+      "name": "Reliability",
+      "prefix": "REL",
+      "reviewed": false,
+      "bpCount": null,
+      "questionCount": null
+    },
+    {
+      "id": "performance-efficiency",
+      "name": "Performance Efficiency",
+      "prefix": "PERF",
+      "reviewed": false,
+      "bpCount": null,
+      "questionCount": null
+    },
+    {
+      "id": "cost-optimization",
+      "name": "Cost Optimization",
+      "prefix": "COST",
+      "reviewed": false,
+      "bpCount": null,
+      "questionCount": null
+    },
+    {
+      "id": "sustainability",
+      "name": "Sustainability",
+      "prefix": "SUS",
+      "reviewed": false,
+      "bpCount": null,
+      "questionCount": null
+    }
+  ],
+  "questions": [
+    {
+      "id": "SEC01",
+      "title": "Securely operate your workload",
+      "status": "Partially Implemented",
+      "risk": "Low"
+    },
+    {
+      "id": "SEC02",
+      "title": "Identity management",
+      "status": "Partially Implemented",
+      "risk": "Medium"
+    },
+    {
+      "id": "SEC03",
+      "title": "Permissions management",
+      "status": "Partially Implemented",
+      "risk": "High"
+    },
+    {
+      "id": "SEC04",
+      "title": "Detection",
+      "status": "Partially Implemented",
+      "risk": "Medium"
+    },
+    {
+      "id": "SEC05",
+      "title": "Protecting networks",
+      "status": "Partially Implemented",
+      "risk": "Medium"
+    },
+    {
+      "id": "SEC06",
+      "title": "Protecting compute",
+      "status": "Partially Implemented",
+      "risk": "Low"
+    },
+    {
+      "id": "SEC07",
+      "title": "Data classification",
+      "status": "Partially Implemented",
+      "risk": "Low"
+    },
+    {
+      "id": "SEC08",
+      "title": "Protecting data at rest",
+      "status": "Partially Implemented",
+      "risk": "Low"
+    },
+    {
+      "id": "SEC09",
+      "title": "Protecting data in transit",
+      "status": "Partially Implemented",
+      "risk": "Medium"
+    },
+    {
+      "id": "SEC10",
+      "title": "Incident response",
+      "status": "Cannot Determine",
+      "risk": "n/a"
+    },
+    {
+      "id": "SEC11",
+      "title": "Application security",
+      "status": "Partially Implemented",
+      "risk": "High"
+    }
+  ],
+  "statusCounts": {
+    "before": {
+      "Implemented": 5,
+      "Partially Implemented": 20,
+      "Not Implemented": 4,
+      "Not Applicable": 7,
+      "Cannot Determine": 16
+    },
+    "after": {
+      "Implemented": 9,
+      "Partially Implemented": 16,
+      "Not Implemented": 4,
+      "Not Applicable": 7,
+      "Cannot Determine": 16
+    }
+  },
+  "severity": {
+    "before": {
+      "Critical": 0,
+      "High": 1,
+      "Medium": 4,
+      "Low": 6
+    },
+    "after": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 4,
+      "Low": 6
+    }
+  },
+  "maturity": {
+    "before": "3/5",
+    "after": "4/5 (agent re-score of the changed best practices, not a full second run)"
+  },
+  "history": [
+    {
+      "date": "2026-11-27",
+      "kind": "Security pillar review, all 52 best practices",
+      "state": "before",
+      "artifact": "reports/wa-review-before.md",
+      "maturity": "3/5"
+    },
+    {
+      "date": "2026-11-27",
+      "kind": "Targeted re-assessment of 5 best practices",
+      "state": "after",
+      "artifact": "reports/wa-review-after.md",
+      "maturity": "4/5 (re-scored by the agent, not a full run)"
+    }
+  ]
+}

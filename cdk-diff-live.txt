@@ -1,0 +1,102 @@
+npm notice run warfix@1.0.0 npx
+npm notice run cdk diff warfix-dev-live
+npm notice run warfix@1.0.0 npx
+npm notice run ts-node --prefer-ts-exts bin/app.ts
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+start: Building warfix-dev-live Template
+success: Built warfix-dev-live Template
+start: Publishing warfix-dev-live Template (466742534146-us-east-1-02ce5f54)
+success: Published warfix-dev-live Template (466742534146-us-east-1-02ce5f54)
+Hold on while we create a read-only change set to get a diff with accurate replacement information (use --method=template to use a less accurate but faster template-only diff)
+
+Stack warfix-dev-live (aws://466742534146/us-east-1)
+IAM Statement Changes
+┌───┬─────────────────────────────────────────────────────────────────────────────────────┬────────┬─────────────────────────────┬──────────────────────────────────┬──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│   │ Resource                                                                            │ Effect │ Action                      │ Principal                        │ Condition                                                                                                                                    │
+├───┼─────────────────────────────────────────────────────────────────────────────────────┼────────┼─────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${LiveFn.Arn}                                                                       │ Allow  │ lambda:InvokeFunction       │ Service:apigateway.amazonaws.com │ "ArnLike": {                                                                                                                                 │
+│   │                                                                                     │        │                             │                                  │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${LiveApiB77CC7CA}/${LiveApi/DeploymentStage.dev}/GET/health"   │
+│   │                                                                                     │        │                             │                                  │ }                                                                                                                                            │
+│ + │ ${LiveFn.Arn}                                                                       │ Allow  │ lambda:InvokeFunction       │ Service:apigateway.amazonaws.com │ "ArnLike": {                                                                                                                                 │
+│   │                                                                                     │        │                             │                                  │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${LiveApiB77CC7CA}/test-invoke-stage/GET/health"                │
+│   │                                                                                     │        │                             │                                  │ }                                                                                                                                            │
+│ + │ ${LiveFn.Arn}                                                                       │ Allow  │ lambda:InvokeFunction       │ Service:apigateway.amazonaws.com │ "ArnLike": {                                                                                                                                 │
+│   │                                                                                     │        │                             │                                  │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${LiveApiB77CC7CA}/${LiveApi/DeploymentStage.dev}/POST/check"   │
+│   │                                                                                     │        │                             │                                  │ }                                                                                                                                            │
+│ + │ ${LiveFn.Arn}                                                                       │ Allow  │ lambda:InvokeFunction       │ Service:apigateway.amazonaws.com │ "ArnLike": {                                                                                                                                 │
+│   │                                                                                     │        │                             │                                  │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${LiveApiB77CC7CA}/test-invoke-stage/POST/check"                │
+│   │                                                                                     │        │                             │                                  │ }                                                                                                                                            │
+│ + │ ${LiveFn.Arn}                                                                       │ Allow  │ lambda:InvokeFunction       │ Service:apigateway.amazonaws.com │ "ArnLike": {                                                                                                                                 │
+│   │                                                                                     │        │                             │                                  │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${LiveApiB77CC7CA}/${LiveApi/DeploymentStage.dev}/POST/explain" │
+│   │                                                                                     │        │                             │                                  │ }                                                                                                                                            │
+│ + │ ${LiveFn.Arn}                                                                       │ Allow  │ lambda:InvokeFunction       │ Service:apigateway.amazonaws.com │ "ArnLike": {                                                                                                                                 │
+│   │                                                                                     │        │                             │                                  │   "AWS:SourceArn": "arn:${AWS::Partition}:execute-api:us-east-1:466742534146:${LiveApiB77CC7CA}/test-invoke-stage/POST/explain"              │
+│   │                                                                                     │        │                             │                                  │ }                                                                                                                                            │
+├───┼─────────────────────────────────────────────────────────────────────────────────────┼────────┼─────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${LiveFn/ServiceRole.Arn}                                                           │ Allow  │ sts:AssumeRole              │ Service:lambda.amazonaws.com     │                                                                                                                                              │
+├───┼─────────────────────────────────────────────────────────────────────────────────────┼────────┼─────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ *                                                                                   │ Allow  │ iam:SimulateCustomPolicy    │ AWS:${LiveFn/ServiceRole}        │                                                                                                                                              │
+├───┼─────────────────────────────────────────────────────────────────────────────────────┼────────┼─────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0                         │ Allow  │ bedrock:InvokeModel         │ AWS:${LiveFn/ServiceRole}        │                                                                                                                                              │
+│   │ arn:aws:bedrock:us-east-1:466742534146:inference-profile/us.amazon.nova-2-lite-v1:0 │        │                             │                                  │                                                                                                                                              │
+├───┼─────────────────────────────────────────────────────────────────────────────────────┼────────┼─────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ arn:aws:iam::466742534146:role/warfix-dev-deploy-role                               │ Allow  │ iam:SimulatePrincipalPolicy │ AWS:${LiveFn/ServiceRole}        │                                                                                                                                              │
+├───┼─────────────────────────────────────────────────────────────────────────────────────┼────────┼─────────────────────────────┼──────────────────────────────────┼──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ + │ arn:aws:iam::aws:policy/AWSLambda_FullAccess                                        │ Allow  │ iam:GetPolicy               │ AWS:${LiveFn/ServiceRole}        │                                                                                                                                              │
+│   │ arn:aws:iam::aws:policy/AmazonAPIGatewayAdministrator                               │        │ iam:GetPolicyVersion        │                                  │                                                                                                                                              │
+│   │ arn:aws:iam::aws:policy/AmazonDynamoDBFullAccess                                    │        │                             │                                  │                                                                                                                                              │
+│   │ arn:aws:iam::aws:policy/IAMFullAccess                                               │        │                             │                                  │                                                                                                                                              │
+└───┴─────────────────────────────────────────────────────────────────────────────────────┴────────┴─────────────────────────────┴──────────────────────────────────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+IAM Policy Changes
+┌───┬───────────────────────┬────────────────────────────────────────────────────────────────────────────────┐
+│   │ Resource              │ Managed Policy ARN                                                             │
+├───┼───────────────────────┼────────────────────────────────────────────────────────────────────────────────┤
+│ + │ ${LiveFn/ServiceRole} │ arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole │
+└───┴───────────────────────┴────────────────────────────────────────────────────────────────────────────────┘
+(NOTE: There may be security-related changes not in this list. See https://github.com/aws/aws-cdk/issues/1299)
+
+Parameters
+[+] Parameter BootstrapVersion BootstrapVersion: {"Type":"AWS::SSM::Parameter::Value<String>","Default":"/cdk-bootstrap/hnb659fds/version","Description":"Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"}
+
+Resources
+[+] AWS::Logs::LogGroup LiveFnLogs LiveFnLogs8606B833
+[+] AWS::IAM::Role LiveFn/ServiceRole LiveFnServiceRole9B307222
+[+] AWS::IAM::Policy LiveFn/ServiceRole/DefaultPolicy LiveFnServiceRoleDefaultPolicy67A41B97
+[+] AWS::Lambda::Function LiveFn LiveFn32A07A38
+[+] AWS::ApiGateway::RestApi LiveApi LiveApiB77CC7CA
+[+] AWS::ApiGateway::Deployment LiveApi/Deployment LiveApiDeploymentD361DAC2568a1e8bafeea6f3eab20e5e489ab739
+[+] AWS::ApiGateway::Stage LiveApi/DeploymentStage.dev LiveApiDeploymentStagedev9E83383A
+[+] AWS::ApiGateway::Method LiveApi/Default/OPTIONS LiveApiOPTIONS335CC36B
+[+] AWS::ApiGateway::Resource LiveApi/Default/health LiveApihealth6D1EEE24
+[+] AWS::ApiGateway::Method LiveApi/Default/health/OPTIONS LiveApihealthOPTIONS31E2CB9A
+[+] AWS::Lambda::Permission LiveApi/Default/health/GET/ApiPermission.warfixdevliveLiveApiAB0312B6.GET..health LiveApihealthGETApiPermissionwarfixdevliveLiveApiAB0312B6GEThealthB517C6FB
+[+] AWS::Lambda::Permission LiveApi/Default/health/GET/ApiPermission.Test.warfixdevliveLiveApiAB0312B6.GET..health LiveApihealthGETApiPermissionTestwarfixdevliveLiveApiAB0312B6GEThealth5FB84772
+[+] AWS::ApiGateway::Method LiveApi/Default/health/GET LiveApihealthGET7E230F0D
+[+] AWS::ApiGateway::Resource LiveApi/Default/check LiveApicheck8A166DCC
+[+] AWS::ApiGateway::Method LiveApi/Default/check/OPTIONS LiveApicheckOPTIONSDB6E9F5C
+[+] AWS::Lambda::Permission LiveApi/Default/check/POST/ApiPermission.warfixdevliveLiveApiAB0312B6.POST..check LiveApicheckPOSTApiPermissionwarfixdevliveLiveApiAB0312B6POSTcheck612C0E3A
+[+] AWS::Lambda::Permission LiveApi/Default/check/POST/ApiPermission.Test.warfixdevliveLiveApiAB0312B6.POST..check LiveApicheckPOSTApiPermissionTestwarfixdevliveLiveApiAB0312B6POSTcheck29AF04BE
+[+] AWS::ApiGateway::Method LiveApi/Default/check/POST LiveApicheckPOST87049CD9
+[+] AWS::ApiGateway::Resource LiveApi/Default/explain LiveApiexplainBCB7082F
+[+] AWS::ApiGateway::Method LiveApi/Default/explain/OPTIONS LiveApiexplainOPTIONS04B7D328
+[+] AWS::Lambda::Permission LiveApi/Default/explain/POST/ApiPermission.warfixdevliveLiveApiAB0312B6.POST..explain LiveApiexplainPOSTApiPermissionwarfixdevliveLiveApiAB0312B6POSTexplainEA318503
+[+] AWS::Lambda::Permission LiveApi/Default/explain/POST/ApiPermission.Test.warfixdevliveLiveApiAB0312B6.POST..explain LiveApiexplainPOSTApiPermissionTestwarfixdevliveLiveApiAB0312B6POSTexplain213A1BE8
+[+] AWS::ApiGateway::Method LiveApi/Default/explain/POST LiveApiexplainPOST37B883EC
+
+Outputs
+[+] Output LiveApi/Endpoint LiveApiEndpointAF434DBD: {"Value":{"Fn::Join":["",["https://",{"Ref":"LiveApiB77CC7CA"},".execute-api.us-east-1.",{"Ref":"AWS::URLSuffix"},"/",{"Ref":"LiveApiDeploymentStagedev9E83383A"},"/"]]}}
+[+] Output LiveApiUrl LiveApiUrl: {"Value":{"Fn::Join":["",["https://",{"Ref":"LiveApiB77CC7CA"},".execute-api.us-east-1.",{"Ref":"AWS::URLSuffix"},"/",{"Ref":"LiveApiDeploymentStagedev9E83383A"},"/"]]}}
+
+
+
+✨  Number of stacks with differences: 1
+
+npm notice
+npm notice New patch version of npm available! 12.2.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

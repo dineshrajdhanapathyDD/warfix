@@ -1,0 +1,11 @@
+{
+  "liveApiUrl": "https://rjgaw6tgee.execute-api.us-east-1.amazonaws.com/dev/",
+  "region": "us-east-1",
+  "environment": "dev",
+  "repoUrl": "https://github.com/dineshrajdhanapathyDD/warfix",
+  "videoUrl": "",
+  "facts": {
+    "notesApiThrottle": "20 rps, burst 40 (lib/warfix-stack.ts)",
+    "liveApiThrottle": "5 rps, burst 10; /check 2 rps; /explain 1 rps, burst 2 (lib/live-stack.ts)"
+  }
+}
